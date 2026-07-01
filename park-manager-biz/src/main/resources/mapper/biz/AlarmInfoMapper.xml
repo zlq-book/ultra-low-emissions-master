@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.AlarmInfoMapper">
+
+    <resultMap type="com.park.biz.domain.entity.alarm.AlarmInfo" id="AlarmInfoResult">
+        <result property="id" column="id"/>
+        <result property="alarmName" column="alarm_name"/>
+        <result property="deviceType" column="device_type"/>
+        <result property="deviceId" column="device_id"/>
+        <result property="deviceName" column="device_name"/>
+        <result property="serialNumber" column="serial_number"/>
+        <result property="devicePlace" column="device_place"/>
+        <result property="sensorName" column="sensor_name"/>
+        <result property="alarmData" column="alarm_data"/>
+        <result property="unit" column="unit"/>
+        <result property="alarmContent" column="alarm_content"/>
+        <result property="alarmSize" column="alarm_size"/>
+        <result property="affirmTime" column="affirm_time"/>
+        <result property="lastReportTime" column="last_report_time"/>
+        <result property="filingTime" column="filing_time"/>
+        <result property="state" column="state"/>
+        <result property="pointType" column="point_type"/>
+        <result property="reportTime" column="report_time"/>
+        <result property="deviceLongitude" column="device_longitude"/>
+        <result property="deviceLatitude" column="device_latitude"/>
+        <result property="companyId" column="company_id"/>
+        <result property="recordMonth" column="record_month"/>
+        <result property="isObtain" column="is_obtain"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <select id="getCountWeek" resultType="java.lang.Integer">
+        SELECT count(1)
+        FROM alarm_info
+        WHERE del_flag = 0 and WEEK(report_time) = WEEK(NOW()) and point_type = #{pointType}
+    </select>
+
+    <select id="getCountMonth" resultType="java.lang.Integer">
+        SELECT count(1)
+        FROM alarm_info
+        WHERE del_flag = 0 and MONTH(report_time) = MONTH(CURRENT_DATE()) AND YEAR(report_time) = YEAR(CURRENT_DATE()) and point_type = #{pointType}
+    </select>
+
+    <select id="getCountYear" resultType="java.lang.Integer">
+        SELECT count(1)
+        FROM alarm_info
+        WHERE del_flag = 0 and YEAR(report_time) = YEAR(CURDATE()) and point_type = #{pointType}
+    </select>
+
+    <select id="getCountAll" resultType="java.lang.Integer">
+        SELECT count(1)
+        FROM alarm_info
+        WHERE del_flag = 0 and point_type = #{pointType}
+    </select>
+
+    <select id="getAlarmCountWeek" resultType="java.lang.Integer">
+        SELECT count(1)
+        FROM alarm_info
+        WHERE del_flag = 0 and state = #{state} and WEEK(report_time) = WEEK(NOW())
+    </select>
+
+    <select id="getAlarmCountMonth" resultType="java.lang.Integer">
+        SELECT count(1)
+        FROM alarm_info
+        WHERE del_flag = 0 and state = #{state} and MONTH(report_time) = MONTH(CURRENT_DATE()) AND YEAR(report_time) = YEAR(CURRENT_DATE())
+    </select>
+
+    <select id="getAlarmCountYear" resultType="java.lang.Integer">
+        SELECT count(1)
+        FROM alarm_info
+        WHERE del_flag = 0 and state = #{state} and YEAR(report_time) = YEAR(CURDATE())
+    </select>
+
+    <select id="getAlarmCount" resultType="java.lang.Integer">
+        SELECT count(1)
+        FROM alarm_info
+        WHERE del_flag = 0 and state = #{state}
+    </select>
+
+    <select id="getAlarmCompanyCount" resultType="java.lang.Long">
+        SELECT SUM(a.con) from
+            (select count(*) as con from alarm_info where del_flag=0 and point_type = #{pointType} and state = #{state} GROUP BY company_id) a
+    </select>
+
+    <select id="getAlarmInfo7Day" resultMap="AlarmInfoResult">
+        select ai.*
+        from alarm_info ai
+        where ai.del_flag = 0 and ai.report_time >= DATE_SUB(CURDATE(), INTERVAL 7 DAY) and ai.state in (1,3,4)
+        order by ai.state asc
+    </select>
+
+    <select id="getAlarmInfoWeek" resultMap="AlarmInfoResult">
+        select ai.*
+        from alarm_info ai
+        where ai.del_flag = 0 and WEEK(ai.report_time) = WEEK(NOW()) and ai.state = 1 and ai.point_type = 1
+        order by ai.state asc
+    </select>
+
+    <select id="getAlarmInfoMonth" resultMap="AlarmInfoResult">
+        select ai.*
+        from alarm_info ai
+        where ai.del_flag = 0 and MONTH(ai.report_time) = MONTH(CURRENT_DATE()) AND YEAR(report_time) = YEAR(CURRENT_DATE()) and ai.state = 1 and ai.point_type = 1
+        order by ai.state asc
+    </select>
+
+    <select id="getAlarmInfoYear" resultMap="AlarmInfoResult">
+        select ai.*
+        from alarm_info ai
+        where ai.del_flag = 0 and YEAR(ai.report_time) = YEAR(CURDATE()) and ai.state = 1 and ai.point_type = 1
+        order by ai.state asc
+    </select>
+
+    <select id="getAlarmInfoAll" resultMap="AlarmInfoResult">
+        select ai.*
+        from alarm_info ai
+        where ai.del_flag = 0 and ai.state = 1
+        order by ai.state asc
+    </select>
+
+    <select id="getCompanyAlarmData" resultType="com.park.biz.domain.vo.cockpit.NameValue">
+        select c.company_name as `name`, count(c.id) as `value`
+        from alarm_info ai
+                 left join drain_device_relation dd on dd.device_id = ai.device_id and dd.relation_type = 1
+                 left join company c on c.id = dd.target_id
+        where c.del_flag = 0 and dd.del_flag = 0 and ai.del_flag = 0 and ai.device_type = 24
+        <if test="year != null and year != ''">
+            and LEFT(record_month,4) = #{year}
+        </if>
+        group by c.id
+        ORDER BY c.id
+    </select>
+
+    <select id="getDrainAlarmData" resultType="com.park.biz.domain.entity.drain.DrainClassificationAlarm">
+        select a.*,dd.target_id as drain_id, dd.target_name as drain_name, a.id as alarm_id from
+            (select * from alarm_info where del_flag = 0 and is_obtain = 0 and device_type = #{deviceType}) a
+                join drain_device_relation dd on dd.device_id = a.device_id and dd.relation_type = 3
+        ORDER BY a.id
+    </select>
+
+    <select id="getPieChatAlarmData" resultType="com.park.biz.domain.vo.cockpit.NameValue">
+        SELECT sensor_name as `name`, ROUND((count(1)/(SELECT count(1) FROM `alarm_info` where del_flag=0 and point_type = #{pointType} and FIND_IN_SET (device_type,#{deviceType}))*100),2) as `value`
+        FROM `alarm_info`
+        where del_flag=0 and point_type = #{pointType} and FIND_IN_SET (device_type,#{deviceType})
+        GROUP BY sensor_name;
+    </select>
+
+    <select id="getAlarmNums" resultType="com.park.biz.domain.vo.alarm.AlarmInfoVo">
+        SELECT a.point_type,COUNT(*) sum
+        FROM `alarm_info` a
+        GROUP BY a.point_type
+    </select>
+
+    <select id="getAlarmByDeviceId" resultType="com.park.biz.domain.vo.alarm.AlarmInfoVo">
+        SELECT * FROM alarm_info
+        WHERE device_id = #{deviceId} and del_flag = 0 and last_report_time > DATE_SUB(NOW(), INTERVAL 60 MINUTE)
+        ORDER BY last_report_time DESC
+        limit 1
+    </select>
+    <select id="getCountAI" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        from
+            (SELECT * FROM `alarm_info` where del_flag = 0 and device_type = #{deviceType} and state in (1,3)
+             GROUP BY device_id) a
+    </select>
+</mapper>

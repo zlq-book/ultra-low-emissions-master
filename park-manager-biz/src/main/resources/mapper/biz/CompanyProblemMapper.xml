@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.CompanyProblemMapper">
+
+    <resultMap type="com.park.biz.domain.entity.company.CompanyProblem" id="CompanyProblemResult">
+        <result property="id" column="id"/>
+        <result property="companyId" column="company_id"/>
+        <result property="companyName" column="company_name"/>
+        <result property="rectificationStatus" column="rectification_status"/>
+        <result property="rectificationView" column="rectification_view"/>
+        <result property="problemDescription" column="problem_description"/>
+        <result property="inspector" column="inspector"/>
+        <result property="inspectionTime" column="inspection_time"/>
+        <result property="plannedRectificationTime" column="planned_rectification_time"/>
+        <result property="actualRectificationTime" column="actual_rectification_time"/>
+        <result property="rectificationMeasures" column="rectification_measures"/>
+        <result property="picBeforeRectification" column="pic_before_rectification"/>
+        <result property="picAfterRectification" column="pic_after_rectification"/>
+        <result property="hasRecords" column="has_records"/>
+        <result property="isComplete" column="is_complete"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <select id="queryByCompanyId" resultType="com.park.biz.domain.vo.company.CompanyProblemVo">
+        SELECT a.*
+        FROM `company_problem` a
+        WHERE a.company_id= #{companyId}
+        and a.del_flag = 0
+    </select>
+
+    <select id="queryByStatus" resultType="com.park.biz.domain.vo.company.CompanyProblemNumVo">
+        SELECT count(1) sum,a.rectification_status status
+        FROM `company_problem` a
+        WHERE a.company_id= #{companyId}
+        and a.del_flag = 0
+        group by a.rectification_status
+    </select>
+</mapper>

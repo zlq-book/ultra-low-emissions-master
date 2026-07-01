@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.DeviceFlowStatisticsMapper">
+
+    <select id="selectMonthlyFlowStatistics" resultType="com.park.biz.domain.vo.drain.DeviceFlowStatisticsVo">
+        SELECT
+            device_id,
+            device_name,
+            company_id,
+            company_name,
+            SUM(total_rate) AS total_rate,
+            DATE_FORMAT(create_time, '%Y-%m') AS recordMonth
+        FROM
+            device_flow_statistics
+        WHERE
+          DATE_FORMAT(create_time, '%Y-%m') = #{recordMonth} and del_flag = 0
+        <if test="companyId != null and companyId != ''">
+            and company_id = #{companyId}
+        </if>
+        GROUP BY
+            device_id, recordMonth
+    </select>
+
+
+    <select id="selectFlowStatisticsByDeviceAndTimeRange" resultType="com.park.biz.domain.vo.drain.DeviceFlowStatisticsVo">
+        SELECT
+            device_id,
+            device_name,
+            company_id,
+            company_name,
+            SUM(total_rate) AS total_rate,
+            DATE_FORMAT(create_time, '%Y-%m') AS recordMonth
+        FROM
+            device_flow_statistics
+        WHERE
+            device_id = #{deviceId}
+          AND DATE_FORMAT(create_time, '%Y-%m') BETWEEN #{startRecordMonth} AND #{endRecordMonth}
+        GROUP BY
+            device_id, recordMonth
+    </select>
+
+
+</mapper>

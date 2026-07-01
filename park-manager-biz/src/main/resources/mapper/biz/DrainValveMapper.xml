@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.DrainValveMapper">
+    <update id="updateSwitcherByDeviceIdAndValveName">
+        update drain_valve
+        set switcher = #{switcher},sensor_id = #{sensorId},update_time = now()
+        where del_flag = 0
+          and device_id = #{deviceId}
+          and valve_name = #{valveName}
+    </update>
+
+<!--  阀门监控信息  -->
+    <select id="getValveOperationLog" resultType="com.park.biz.third.Upstream.req.ValveMonitorInfoDto">
+        SELECT v2.sensor_id jkxh,v2.sensor_id fmxh,de.device_serial sbxh,v2.update_time jcsj,v2.switcher fmzt
+        FROM drain_valve v2
+                 INNER JOIN(SELECT v.device_name,MAX(v.update_time) AS time FROM drain_valve v WHERE v.valve_code = 'valve_state' AND v.del_flag = 0 GROUP BY v.device_name) AS v3
+                           ON v2.device_name = v3.device_name
+                               AND v2.update_time = v3.time
+                 LEFT JOIN(SELECT d.id,d.device_serial FROM drain_device d WHERE d.del_flag = 0) AS de
+                          ON de.id = v2.device_id
+        WHERE v2.valve_code = 'valve_state'
+          AND v2.del_flag = 0
+        GROUP BY v2.device_name
+    </select>
+
+    <!--  企业关联设备信息  -->
+    <select id="getValverelationInfo" resultType="com.park.biz.third.Upstream.req.AssociatedDeviceDto">
+        SELECT v2.sensor_id fmxh,v2.device_name fmmc,de.device_serial sbxh,co.company_credit_code tyshxydm,v2.device_name sbmc
+        FROM drain_valve v2
+                 INNER JOIN(SELECT v.device_name,MAX(v.update_time) AS time FROM drain_valve v WHERE v.valve_code = 'valve_state' AND v.del_flag = 0 GROUP BY v.device_name) AS v3
+                           ON v2.device_name = v3.device_name
+                               AND v2.update_time = v3.time
+                 LEFT JOIN(SELECT d.id,d.device_serial FROM drain_device d WHERE d.del_flag = 0) AS de
+                          ON de.id = v2.device_id
+                 LEFT JOIN(SELECT r.device_id,r.target_id FROM drain_device_relation r WHERE r.del_flag = 0) AS re
+                          ON re.device_id = v2.device_id
+                 LEFT JOIN(SELECT c.id,c.company_credit_code FROM company c WHERE c.del_flag = 0) AS co
+                          ON co.id = re.target_id
+        WHERE v2.valve_code = 'valve_state'
+          AND v2.del_flag = 0
+        GROUP BY v2.device_name
+    </select>
+
+</mapper>

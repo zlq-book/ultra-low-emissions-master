@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.CompanyNetworkAccessMapper">
+
+    <resultMap type="com.park.biz.domain.entity.company.CompanyNetworkAccess" id="CompanyNetworkAccessResult">
+        <result property="id" column="id"/>
+        <result property="companyId" column="company_id"/>
+        <result property="companyName" column="company_name"/>
+        <result property="licenseNo" column="license_no"/>
+        <result property="emissionDiameter" column="emission_diameter"/>
+        <result property="sewageDischarge" column="sewage_discharge"/>
+        <result property="sewageType" column="sewage_type"/>
+        <result property="technology" column="technology"/>
+        <result property="issuanceDate" column="issuance_date"/>
+        <result property="expirationDate" column="expiration_date"/>
+        <result property="networkAccessFile" column="network_access_file"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+
+</mapper>

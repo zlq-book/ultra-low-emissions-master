@@ -1,0 +1,341 @@
+--- # 监控配置
+spring:
+  boot:
+    admin:
+      # Spring Boot Admin Client 客户端的相关配置
+      client:
+        # 增加客户端开关
+        enabled: false
+        # 设置 Spring Boot Admin Server 地址
+        url: http://60.204.220.238:9090/admin
+        instance:
+          prefer-ip: true # 注册实例时，优先使用 IP
+        username: ruoyi
+        password: 123456
+
+--- # xxl-job 配置
+xxl:
+  job:
+    # 执行器开关
+    enabled: false
+    # 调度中心地址：如调度中心集群部署存在多个地址则用逗号分隔。
+#    admin-addresses: http://123.60.14.93:8003/xxl-job-admin
+    admin-addresses: http://60.204.220.238:9100/xxl-job-admin
+    # 执行器通讯TOKEN：非空时启用
+    access-token: xxl-job
+    # 执行器配置
+    executor:
+      # 执行器AppName：执行器心跳注册分组依据；为空则关闭自动注册
+      appname: xxl-job-executor
+      # 执行器端口号 执行器从9101开始往后写
+      port: 9101
+      # 执行器注册：默认IP:PORT
+      address:
+      # 执行器IP：默认自动获取IP
+      ip:
+      # 执行器运行日志文件存储磁盘路径
+      logpath: ./logs/xxl-job
+      # 执行器日志文件保存天数：大于3生效
+      logretentiondays: 30
+
+--- # 数据源配置
+spring:
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    # 动态数据源文档 https://www.kancloud.cn/tracy5546/dynamic-datasource/content
+    dynamic:
+      # 性能分析插件(有性能损耗 不建议生产环境使用)
+      p6spy: false
+      # 设置默认的数据源或者数据源组,默认值即为 master
+      primary: master
+      datasource:
+        # 主库数据源
+        master:
+          driverClassName: com.mysql.cj.jdbc.Driver
+          # jdbc 所有参数配置参考 https://lionli.blog.csdn.net/article/details/122018562
+          # rewriteBatchedStatements=true 批处理优化 大幅提升批量插入更新删除性能(对数据库有性能损耗 使用批量操作应考虑性能问题)
+#          url: jdbc:mysql://60.204.232.200:3306/low-emissions?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true&nullCatalogMeansCurrent=true
+#          username: root
+#          password: ShkMysql123..
+          url: jdbc:mysql://127.0.0.1:3306/low-emissions?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true&nullCatalogMeansCurrent=true
+          username: root
+          password: 123456
+        # 从库数据源
+        slave:
+          lazy: true
+          driverClassName: com.mysql.cj.jdbc.Driver
+#          url: jdbc:mysql://60.204.232.200:3306/cms?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true&nullCatalogMeansCurrent=true
+#          username: root
+#          password: ShkMysql123..
+          url: jdbc:mysql://127.0.0.1:3306/low-emissions?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true&nullCatalogMeansCurrent=true
+          username: root
+          password: 123456
+      druid:
+        # 初始连接数
+        initialSize: 5
+        # 最小连接池数量
+        minIdle: 10
+        # 最大连接池数量
+        maxActive: 20
+        # 配置获取连接等待超时的时间
+        maxWait: 60000
+        # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒
+        timeBetweenEvictionRunsMillis: 60000
+        # 配置一个连接在池中最小生存的时间，单位是毫秒
+        minEvictableIdleTimeMillis: 300000
+        # 配置一个连接在池中最大生存的时间，单位是毫秒
+        maxEvictableIdleTimeMillis: 900000
+        # 配置检测连接是否有效
+        validationQuery: SELECT 1 FROM DUAL
+        testWhileIdle: true
+        testOnBorrow: false
+        testOnReturn: false
+        # 注意这个值和druid原生不一致，默认启动了stat
+        filters: stat
+
+--- # druid 配置
+spring:
+  datasource:
+    druid:
+      webStatFilter:
+        enabled: true
+      statViewServlet:
+        enabled: true
+        # 设置白名单，不填则允许所有访问
+        allow:
+        url-pattern: /druid/*
+        # 控制台管理用户名和密码
+        login-username: admin
+        login-password: 123456
+      filter:
+        stat:
+          enabled: true
+          # 慢SQL记录
+          log-slow-sql: true
+          slow-sql-millis: 1000
+          merge-sql: true
+        wall:
+          config:
+            multi-statement-allow: true
+
+--- # redis 单机配置(单机与集群只能开启一个另一个需要注释掉)
+spring:
+  redis:
+     # 地址
+#     host: 60.204.232.200
+     host: 127.0.0.1
+     # 端口，默认为6379
+     port: 6379
+     # 密码
+#     password: ShkRedis123..
+     # 连接超时时间
+     timeout: 10s
+     # 是否开启ssl
+     ssl: false
+     password:
+
+
+redisson:
+  # 线程池数量
+  threads: 16
+  # Netty线程池数量
+  nettyThreads: 32
+  # 传输模式
+  transportMode: "NIO"
+  # 单节点配置
+  singleServerConfig:
+    # 客户端名称
+    clientName: ${ruoyi.name}
+    # 最小空闲连接数
+    connectionMinimumIdleSize: 32
+    # 连接池大小
+    connectionPoolSize: 64
+    # 连接空闲超时，单位：毫秒
+    idleConnectionTimeout: 10000
+    # 命令等待超时，单位：毫秒
+    timeout: 10000
+    # 如果尝试在此限制之内发送成功，则开始启用 timeout 计时。
+    retryAttempts: 3
+    # 命令重试发送时间间隔，单位：毫秒
+    retryInterval: 1500
+    # 发布和订阅连接的最小空闲连接数
+    subscriptionConnectionMinimumIdleSize: 1
+    # 发布和订阅连接池大小
+    subscriptionConnectionPoolSize: 50
+    # 单个连接最大订阅数量
+    subscriptionsPerConnection: 5
+    # DNS监测时间间隔，单位：毫秒
+    dnsMonitoringInterval: 5000
+
+# 管迈环境配置
+gmhj:
+  serverUrl: http://www.iot-env.com
+  appId: zjhk7f30ca5bh
+  secretKey: fd868dd3-e91e-042d-a874-0cf21a817a2a
+  user: jxyz1
+  password: hz123456
+  tokenUrl: /gmhj/user/login4Itf
+  indexUrl: /#/index
+  screenUrl: //#/screen
+  mapUrl: //#/map
+  facilityUrl: //#/facility
+  maintainUrl: //#/maintain
+  collectUrl: //#/collect
+  changeUrl: //#/change
+  curveUrl: //#/curve
+  detailUrl: //#/detail
+
+#企业环保码环境配置
+epc:
+  #接口密钥
+  dsKeys: c3ec41fd5e748656022de1eb1b437056
+  serverUrl: http://yzhbm.zjshjkj.com:8081
+  epcUrl: /linapi/public/?s=App.Apis.Index
+  checkLoginUrl: /linapi/public/?s=App.Apis.Judge
+  loginUrl: /page/login-fast.html
+  h5loginUrl: /h5/#/login2
+  hbjCode: Gs72YwrXSPgTjM6M
+
+#污水零直排物联网数据传输配置
+zdds:
+  grantType: password
+  serverUrl: https://app.dtuip.com
+  username: cixi
+  password: cixi123456
+  userId: 67701
+  clientId: 5f2687847b8c46459d06af20baacb3d4
+  secret: 3f981a553c0c4f81912ba1b218724404
+
+
+##污水零直排 智慧河道 埭溪物联网数据传输配置
+daixi-river:
+  serverUrl: https://app.dtuip.com
+  clientId: fa8ffe20f6614791a90b9e9b4f0a2d1b
+  clientSecret: 57afecb8d95c473abc5d118c68a9caee
+  base64Key: ZmE4ZmZlMjBmNjYxNDc5MWE5MGI5ZTliNGYwYTJkMWI6NTdhZmVjYjhkOTVjNDczYWJjNWQxMThjNjhhOWNhZWU=
+  userId: 89056
+  username: daixi2
+  password: Daixi123456!
+
+
+#污水零直排 雨水管控 埭溪物联网数据传输配置
+dtuip:
+  serverUrl: https://app.dtuip.com
+  clientId: f3f4950866e5446386a88839503923c7
+  clientSecret: fdbfd0bc2ac344d9bab9be985c269d7d
+  base64Key: ZjNmNDk1MDg2NmU1NDQ2Mzg2YTg4ODM5NTAzOTIzYzc6ZmRiZmQwYmMyYWMzNDRkOWJhYjliZTk4NWMyNjlkN2Q=
+  userId: 87789
+  username: daixi
+  password: Daixi123456!
+
+
+# (上流数据同步)省阀门数据同步
+up-stream-data:
+  enterinfoUrl: https://hbzxc.huzhou.gov.cn:8091/hzzxc/datareception/1699426257580023908352/valves/enterinfo
+  valverelationUrl: https://hbzxc.huzhou.gov.cn:8091/hzzxc/datareception/1699426257580023908352/valves/valverelation
+  operationlogUrl: https://hbzxc.huzhou.gov.cn:8091/hzzxc/datareception/1699426257580023908352/valves/operationlog
+
+#夹浦-雨水管网设备
+jiapu-rainwaterpipe:
+  serverUrl: https://app.dtuip.com
+  clientId: e4acf2a7f71f4b7fbe9808b5a4a4be90
+  clientSecret: 11b4a4dd6f4140d0a4393b2b64de3e8d
+  base64Key: ZTRhY2YyYTdmNzFmNGI3ZmJlOTgwOGI1YTRhNGJlOTA6MTFiNGE0ZGQ2ZjQxNDBkMGE0MzkzYjJiNjRkZTNlOGQ=
+  userId: 106924
+  username: jpwslzpysjc
+  password: Jpwslzp123456!
+
+#夹浦-污水管网设备
+jiapu-sewagepipe:
+  serverUrl: https://app.dtuip.com
+  clientId: 33206fb3a01e4523b61094d007e7246c
+  clientSecret: d7381231c70b492baaae7314626085f3
+  base64Key: MzMyMDZmYjNhMDFlNDUyM2I2MTA5NGQwMDdlNzI0NmM6ZDczODEyMzFjNzBiNDkyYmFhYWU3MzE0NjI2MDg1ZjM=
+  userId: 106925
+  username: jpwslzpwsgw
+  password: Jpwslzp123456!
+
+
+#新联水业流量（夹浦流量计）
+jiapu-flowmeter:
+  algorithmForMac: HmacSHA256
+  tenantId: cxzss
+  appId: lljssjcsj
+  appAecret: 9c6f9e5312f14a3287caed3dea2d2aab
+  method: POST
+  url: /v1/system/dataInterface/getFlowHour/actions/response
+  host: hsyb.zjdyit.com
+  interfaceUrl: https://hsyb.zjdyit.com/cxzss-api
+
+hikvision:
+  host: 121.37.131.167:1443
+  appKey: 27636393
+  appSecret: sOqLzdOhEHrKMdKvFvAj
+  regionId: 9f74e50ac6a04ed28fa4751e70b7b779
+  parentRegionId: b49020a212dd4b218afc0613bb419f8a
+  historyRegionId: bb73dae142914a6aab1bec1f358621a4
+  wasteWaterRegionId: 15f3da3fe2b24a2c8209fcc535dffe43
+
+#夹浦-恒蓝云设备
+hly-device:
+  serverUrl: http://d.lohand.com:9205
+  userCode: 76e39267deba44729e739ef9fede83de
+  userPhone: 15705825633
+
+bluetron:
+  serverUrl: https://eco-h1m0.beta020.devcloud.supos.net
+  sk: f79c6365c13281332c2e2db97904906b
+  ak: 9710058d096e36439b5b8be6e11d41b4
+
+#系统信息
+park-sys-info:
+  #驾驶舱地址
+  cockpitUrl: http://parkyz-big.kkx88.cn
+  #oss地址
+  ossUrl: http://www.baidu.com
+  #环保码地址
+  epCodeUrl: http://www.baidu.com
+  #智慧河道地址
+  wisdomRiverUrl: http://www.baidu.com
+  #3D模块地址
+  threeDModuleUrl: http://123.60.14.93:8080
+  #h5Url
+  h5Url: https://kkx88.cn
+
+#短信发送配置
+messages:
+  #接口密钥
+  url: https://smsapi.cn-north-4.myhuaweicloud.com:443/sms/batchSendSms/v1
+  appKey: jwIhy817Ec18Gq8YocW6826fge49
+  appSecret: YLJRoZJevrmmOjygrsZNeQObuwM2
+  signature: 浙江省环境科技有限公司
+  sender: 8822102711565
+  patrolPlanInformUser: 14e6e6a61afa41e5bfcbbb3bccead943
+  patrolTaskInformUser: e999afd71ecc4ae98c2be05822e00e3c
+  patrolTaskExpireInformUser: 44d35546d96c43989f19cdd342e34928
+  businessReviewformUser: 94b281ab4a014f32a3f93094b8563e95
+  alarmInformUser: 4b55d70f3d4f4d7f9cecafa7df209d07
+  problemInformUser: e8004510bf674b03b0ebc2814dd0d6ce
+  #  taskBackInformUser: 74d0d273ee034d0c858fab26189022d5
+  enterpriseAlarmInformUser: f4a3fb2820e847bfac448973228ec021
+#  alarmInformDepart: 1187993
+#  problemInformDepart: 1187991
+#  problemInformWSCompany: 1187972
+#  problemInformCompany: 1188146
+#  problemInformGWH: 1187969
+#  alarmInformCompany: 1188191
+#  alarmInformGWH: 1187966
+#  alarmInformUser: 1188476
+#  problemInformUser: 1188474
+
+--- # influxDB配置
+spring:
+  influx:
+    url: http://60.204.232.200:8086
+    user: admin
+    password:
+
+management:
+  health:
+    influxdb:
+      enabled: false

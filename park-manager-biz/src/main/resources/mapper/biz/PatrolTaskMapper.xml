@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.PatrolTaskMapper">
+
+    <select id="countMonthPatrolTask" resultType="com.park.biz.domain.dto.MonthStatsDto">
+        select DATE_FORMAT(start_date, '%Y%m') month, count(id) as size
+        from patrol_task_point
+        where del_flag = 0
+          and patrol_task_point_status in (2,3,5)
+        group by month
+    </select>
+
+
+    <select id="getList24" resultType="com.park.biz.domain.entity.patrol.PatrolTask">
+        SELECT pt.* FROM `patrol_task` pt
+        left join patrol_plan pp on pp.id = pt.plan_id
+        where TIMESTAMPDIFF(HOUR,NOW(),pt.end_date) &lt;24
+          and TIMESTAMPDIFF(HOUR,NOW(),pt.end_date) &gt; 0
+          and pp.patrol_rate &lt;&gt; 1
+          and pt.task_status=1
+          and pt.patrol_status in (1,2)
+    </select>
+</mapper>

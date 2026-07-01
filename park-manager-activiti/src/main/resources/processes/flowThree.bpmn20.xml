@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:activiti="http://activiti.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" typeLanguage="http://www.w3.org/2001/XMLSchema" expressionLanguage="http://www.w3.org/1999/XPath" targetNamespace="http://www.activiti.org/processdef">
+  <process id="flowThree" name="flowThree" isExecutable="true">
+    <extensionElements>
+      <activiti:executionListener event="end" expression="${flowEndListener.notify(execution)}"/>
+    </extensionElements>
+    <startEvent id="sid-4a0a4de9-fdfb-4173-b171-379703c71207" name="异常信息开始"/>
+    <userTask id="FTR_EOD_ALLOT_EXECUTOR" activiti:formKey="FTR_EOD_ALLOT_EXECUTOR" name="生态办安排处置人员" activiti:candidateUsers="${flow.eodPrincipal}">
+      <extensionElements>
+        <activiti:formProperty id="feaet1" name="安排处置人员@#feaet-!true-!false-!n-!n-!true-!n-!n-!false-!false-!true" type="select@#getEodMember"/>
+      </extensionElements>
+    </userTask>
+    <userTask id="FTR_VCD_ALLOT_EXECUTOR" activiti:formKey="FTR_VCD_ALLOT_EXECUTOR" name="村建站安排处置人员" activiti:candidateUsers="${flow.vcdPrincipal}">
+      <extensionElements>
+        <activiti:formProperty id="fvaet1" name="安排处置人员@#fvaet-!true-!false-!n-!n-!true-!n-!n-!false-!false-!true" type="select@#getVcdMember"/>
+      </extensionElements>
+    </userTask>
+    <inclusiveGateway id="sid-dad885da-71cb-4dfa-ba85-f4a851b6b77a"/>
+    <userTask id="FTR_EOD_FEEDBACK" activiti:formKey="FTR_EOD_FEEDBACK" name="生态办处置结果反馈" activiti:candidateUsers="${flow.eodExecutor}">
+      <extensionElements>
+        <activiti:formProperty id="feft1" name="反馈结果@#feft-!n-!n-!n-!n-!true-!n-!n-!n-!false-!true" type="textarea"/>
+        <activiti:formProperty id="feft2" name="图片@#feft-!n-!n-!true-!true-!true-!n-!n-!n-!false-!false" type="file"/>
+      </extensionElements>
+    </userTask>
+    <userTask id="FTR_VCD_FEEDBACK" activiti:formKey="FTR_VCD_FEEDBACK" name="村建站处置结果反馈" activiti:candidateUsers="${flow.vcdExecutor}">
+      <extensionElements>
+        <activiti:formProperty id="fvft1" name="反馈结果@#fvft-!n-!n-!n-!n-!true-!n-!n-!n-!false-!true" type="textarea"/>
+        <activiti:formProperty id="fvft2" name="图片@#fvft-!n-!n-!true-!true-!true-!n-!n-!n-!false-!false" type="file"/>
+      </extensionElements>
+    </userTask>
+    <userTask id="FTR_EOD_AUDIT" activiti:formKey="FTR_EOD_AUDIT" name="生态办负责人审核" activiti:candidateUsers="${flow.eodPrincipal}">
+      <extensionElements>
+        <activiti:formProperty id="feat1" name="审核@#feat-!n-!n-!n-!n-!true-!n-!通过,true;不通过,false-!n-!false-!true" type="radio"/>
+        <activiti:formProperty id="feat2" name="审核意见@#feat-!n-!n-!n-!n-!true-!n-!n-!n-!false-!false" type="textarea"/>
+      </extensionElements>
+    </userTask>
+    <userTask id="FTR_VCD_AUDIT" activiti:formKey="FTR_VCD_AUDIT" name="村建站负责人审核" activiti:candidateUsers="${flow.vcdPrincipal}">
+      <extensionElements>
+          <activiti:formProperty id="fvat1" name="审核@#fvat-!n-!n-!n-!n-!true-!n-!通过,true;不通过,false-!n-!false-!true" type="radio"/>
+          <activiti:formProperty id="fvat2" name="审核意见@#fvat-!n-!n-!n-!n-!true-!n-!n-!n-!false-!false" type="textarea"/>
+      </extensionElements>
+    </userTask>
+    <exclusiveGateway id="sid-cc83feef-e20f-4d09-8fa7-32c363e74647"/>
+    <exclusiveGateway id="sid-2861ba1a-5d65-40c8-a0a9-b116757371d6"/>
+    <inclusiveGateway id="sid-41128cb1-1508-4f0f-ab70-607b7f301250"/>
+    <endEvent id="sid-81cbd5d2-0ebc-487f-b0aa-71b5b6900c04" name="流程结束"/>
+    <sequenceFlow id="sid-5f191fc3-7adb-415c-b6ee-0727b8a214b8" sourceRef="sid-4a0a4de9-fdfb-4173-b171-379703c71207" targetRef="sid-dad885da-71cb-4dfa-ba85-f4a851b6b77a"/>
+    <sequenceFlow id="sid-3bffa35f-4373-40e5-b210-84d0bd3b254b" name="推送生态办负责人" sourceRef="sid-dad885da-71cb-4dfa-ba85-f4a851b6b77a" targetRef="FTR_EOD_ALLOT_EXECUTOR">
+      <conditionExpression xsi:type="tFormalExpression"/>
+    </sequenceFlow>
+    <sequenceFlow id="sid-fcc07989-328c-473f-9c07-483e4c8e5e73" name="推送村建站负责人" sourceRef="sid-dad885da-71cb-4dfa-ba85-f4a851b6b77a" targetRef="FTR_VCD_ALLOT_EXECUTOR">
+      <conditionExpression xsi:type="tFormalExpression"/>
+    </sequenceFlow>
+    <sequenceFlow id="sid-7da19ac8-6268-483b-8b8b-691443024cea" sourceRef="FTR_EOD_ALLOT_EXECUTOR" targetRef="FTR_EOD_FEEDBACK"/>
+    <sequenceFlow id="sid-5b7977e8-cfce-4ddb-9893-2c7ccb9ca55a" sourceRef="FTR_VCD_ALLOT_EXECUTOR" targetRef="FTR_VCD_FEEDBACK"/>
+    <sequenceFlow id="sid-c544ab8d-e87a-4153-8314-7187c2be70b5" sourceRef="FTR_EOD_FEEDBACK" targetRef="FTR_EOD_AUDIT"/>
+    <sequenceFlow id="sid-428b18b2-6ca4-4a82-bf6a-f7a28304db81" sourceRef="FTR_VCD_FEEDBACK" targetRef="FTR_VCD_AUDIT"/>
+    <sequenceFlow id="sid-489cda8f-553b-476f-827d-0f776cbaa217" sourceRef="FTR_EOD_AUDIT" targetRef="sid-cc83feef-e20f-4d09-8fa7-32c363e74647"/>
+    <sequenceFlow id="sid-a04432b7-38b0-4920-bef3-76610fe3d5c9" sourceRef="FTR_VCD_AUDIT" targetRef="sid-2861ba1a-5d65-40c8-a0a9-b116757371d6"/>
+    <sequenceFlow id="sid-15a48243-0971-4573-a8be-b99d8b7739d2" name="审核不通过" sourceRef="sid-cc83feef-e20f-4d09-8fa7-32c363e74647" targetRef="FTR_EOD_FEEDBACK">
+      <conditionExpression xsi:type="tFormalExpression">${!flow.eodIsPass}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sid-7bf6b720-09c5-4499-b004-29f7e713088a" name="审核不通过" sourceRef="sid-2861ba1a-5d65-40c8-a0a9-b116757371d6" targetRef="FTR_VCD_FEEDBACK">
+      <conditionExpression xsi:type="tFormalExpression">${!flow.vcdIsPass}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sid-b3818697-b15d-40bf-8ca3-a5fee00b6e3b" name="审核通过" sourceRef="sid-cc83feef-e20f-4d09-8fa7-32c363e74647" targetRef="sid-41128cb1-1508-4f0f-ab70-607b7f301250">
+      <conditionExpression xsi:type="tFormalExpression">${flow.eodIsPass}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sid-d1879d14-fa1e-4dc9-a21b-b246eaf09455" name="审核通过" sourceRef="sid-2861ba1a-5d65-40c8-a0a9-b116757371d6" targetRef="sid-41128cb1-1508-4f0f-ab70-607b7f301250">
+      <conditionExpression xsi:type="tFormalExpression">${flow.vcdIsPass}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sid-49c5d36a-296a-411a-bc9a-0eb0b93ca4dc" sourceRef="sid-41128cb1-1508-4f0f-ab70-607b7f301250" targetRef="sid-81cbd5d2-0ebc-487f-b0aa-71b5b6900c04">
+      <conditionExpression xsi:type="tFormalExpression"/>
+    </sequenceFlow>
+    <serviceTask id="sid-401e72bf-b61b-4f2c-b5ef-bc3212a48dd3" activiti:exclusive="true" name="短信通知大地污水公司" activiti:delegateExpression="${sendMessagesToCompany}"/>
+    <sequenceFlow id="sid-4abc24d3-4dc7-49b2-95a4-e94dd14331fa" sourceRef="sid-4a0a4de9-fdfb-4173-b171-379703c71207" targetRef="sid-401e72bf-b61b-4f2c-b5ef-bc3212a48dd3"/>
+  </process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_flowThree">
+    <bpmndi:BPMNPlane bpmnElement="flowThree" id="BPMNPlane_flowThree">
+      <bpmndi:BPMNShape id="sid-316bb0a7-a144-4340-b901-7367f2b41fdc" bpmnElement="sid-4a0a4de9-fdfb-4173-b171-379703c71207">
+        <omgdc:Bounds x="3.4013062" y="-58.75" width="30.0" height="30.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sid-e92a77c3-1ea3-458f-b467-35e20681f64d" bpmnElement="FTR_EOD_ALLOT_EXECUTOR">
+        <omgdc:Bounds x="-137.0" y="112.129105" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sid-e50261a7-8f3f-4902-bd12-2842d9aaf48f" bpmnElement="FTR_VCD_ALLOT_EXECUTOR">
+        <omgdc:Bounds x="72.46752" y="112.12912" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sid-6ab551e6-f83f-4059-980a-f448ec924469" bpmnElement="sid-dad885da-71cb-4dfa-ba85-f4a851b6b77a">
+        <omgdc:Bounds x="-1.5986938" y="9.046387" width="40.0" height="40.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sid-459a2b5a-f622-4f5f-a8df-34343defce63" bpmnElement="FTR_EOD_FEEDBACK">
+        <omgdc:Bounds x="-137.0" y="280.31876" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sid-afcdf915-4076-4370-9fec-caffe22873b1" bpmnElement="FTR_VCD_FEEDBACK">
+        <omgdc:Bounds x="72.46753" y="280.31876" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sid-d2f0e3a0-7312-48ea-91c9-394167fbae15" bpmnElement="FTR_EOD_AUDIT">
+        <omgdc:Bounds x="-136.99997" y="434.69528" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sid-2215c1e2-9417-4ca9-baab-a51f8fe94822" bpmnElement="FTR_VCD_AUDIT">
+        <omgdc:Bounds x="72.46752" y="434.69528" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sid-78ee75ad-997c-425f-a331-f52fb7bb5e6b" bpmnElement="sid-cc83feef-e20f-4d09-8fa7-32c363e74647">
+        <omgdc:Bounds x="-106.99994" y="587.27905" width="40.0" height="40.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sid-45f7f79e-237f-41c0-b731-da75d912cb26" bpmnElement="sid-2861ba1a-5d65-40c8-a0a9-b116757371d6">
+        <omgdc:Bounds x="102.46752" y="587.27905" width="40.0" height="40.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sid-1befc7b4-2104-46cd-b7bf-54f9dd2327ca" bpmnElement="sid-41128cb1-1508-4f0f-ab70-607b7f301250">
+        <omgdc:Bounds x="-1.5986786" y="704.1365" width="40.0" height="40.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sid-0c207f03-3f63-4210-be0a-e75e16580b90" bpmnElement="sid-81cbd5d2-0ebc-487f-b0aa-71b5b6900c04">
+        <omgdc:Bounds x="3.4013062" y="791.74426" width="30.0" height="30.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="sid-4f38b788-1204-4e7a-b1fc-98c6e595685e" bpmnElement="sid-5f191fc3-7adb-415c-b6ee-0727b8a214b8">
+        <omgdi:waypoint x="18.401306" y="-28.75"/>
+        <omgdi:waypoint x="18.401306" y="9.046387"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sid-c900e0ef-27f5-44e5-9f9a-3c769bc3049d" bpmnElement="sid-3bffa35f-4373-40e5-b210-84d0bd3b254b">
+        <omgdi:waypoint x="-1.5986938" y="29.046387"/>
+        <omgdi:waypoint x="-87.0" y="112.129105"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sid-671f1e81-3ca0-439e-8374-f838dd388c5d" bpmnElement="sid-fcc07989-328c-473f-9c07-483e4c8e5e73">
+        <omgdi:waypoint x="38.401306" y="29.046387"/>
+        <omgdi:waypoint x="122.46752" y="112.12912"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sid-e3eb1ca0-bbd6-48bd-bbf1-2b7565e1e6ac" bpmnElement="sid-7da19ac8-6268-483b-8b8b-691443024cea">
+        <omgdi:waypoint x="-87.0" y="192.1291"/>
+        <omgdi:waypoint x="-87.0" y="280.31876"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sid-ca6fac0a-9f32-48cc-b093-a0d2d0f23d85" bpmnElement="sid-5b7977e8-cfce-4ddb-9893-2c7ccb9ca55a">
+        <omgdi:waypoint x="122.46752" y="192.12912"/>
+        <omgdi:waypoint x="122.46753" y="280.31876"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sid-de1aba69-0e61-438c-ba9f-d0e635267c5e" bpmnElement="sid-c544ab8d-e87a-4153-8314-7187c2be70b5">
+        <omgdi:waypoint x="-87.0" y="360.31876"/>
+        <omgdi:waypoint x="-86.99997" y="434.69528"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sid-d0987023-c2d8-4a19-80b6-dbcc946113c8" bpmnElement="sid-428b18b2-6ca4-4a82-bf6a-f7a28304db81">
+        <omgdi:waypoint x="122.46753" y="360.31876"/>
+        <omgdi:waypoint x="122.46752" y="434.69528"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sid-2ac41a39-f4f6-4bf2-8461-a1378e8a116b" bpmnElement="sid-489cda8f-553b-476f-827d-0f776cbaa217">
+        <omgdi:waypoint x="-86.99997" y="514.6953"/>
+        <omgdi:waypoint x="-86.99994" y="587.27905"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sid-910b254f-a255-4f39-a90c-d749b1497dfe" bpmnElement="sid-a04432b7-38b0-4920-bef3-76610fe3d5c9">
+        <omgdi:waypoint x="122.46752" y="514.6953"/>
+        <omgdi:waypoint x="122.46753" y="587.27905"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sid-eb30242d-fd3b-470f-bad1-f7059b50999e" bpmnElement="sid-15a48243-0971-4573-a8be-b99d8b7739d2">
+        <omgdi:waypoint x="-106.99994" y="607.27905"/>
+        <omgdi:waypoint x="-283.52225" y="607.27905"/>
+        <omgdi:waypoint x="-283.52222" y="320.31876"/>
+        <omgdi:waypoint x="-137.0" y="320.31876"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sid-f9750d45-ac74-4147-a305-dcee218f6262" bpmnElement="sid-7bf6b720-09c5-4499-b004-29f7e713088a">
+        <omgdi:waypoint x="142.46753" y="607.27905"/>
+        <omgdi:waypoint x="318.89203" y="607.2791"/>
+        <omgdi:waypoint x="318.89206" y="320.31876"/>
+        <omgdi:waypoint x="172.46751" y="320.31876"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sid-39a814c7-ffca-40f1-b5a9-86bf9b743363" bpmnElement="sid-b3818697-b15d-40bf-8ca3-a5fee00b6e3b">
+        <omgdi:waypoint x="-86.99994" y="627.27905"/>
+        <omgdi:waypoint x="-1.5986786" y="724.1365"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sid-f82fc3aa-c04b-457c-9c35-42ecd791b4a9" bpmnElement="sid-d1879d14-fa1e-4dc9-a21b-b246eaf09455">
+        <omgdi:waypoint x="122.46752" y="627.27905"/>
+        <omgdi:waypoint x="38.40132" y="724.1365"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sid-3f888a41-c867-470c-b2c3-e187b6a06e65" bpmnElement="sid-49c5d36a-296a-411a-bc9a-0eb0b93ca4dc">
+        <omgdi:waypoint x="18.401321" y="744.1365"/>
+        <omgdi:waypoint x="18.401306" y="791.74426"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-594e9a92-6614-44ff-9baa-3384a7aabe43" bpmnElement="sid-401e72bf-b61b-4f2c-b5ef-bc3212a48dd3">
+        <omgdc:Bounds x="155.88986" y="-83.75" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-3b0367fd-10e9-4acc-bdbc-e3fc2673018b" bpmnElement="sid-4abc24d3-4dc7-49b2-95a4-e94dd14331fa">
+        <omgdi:waypoint x="33.401306" y="-43.75"/>
+        <omgdi:waypoint x="155.88986" y="-43.75"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

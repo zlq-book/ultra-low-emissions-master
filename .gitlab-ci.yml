@@ -1,0 +1,11 @@
+stages:
+  - publish
+
+publish:
+  stage: publish
+  script:
+    - sh build.sh app
+  only:
+    - publish
+  tags:
+    - shk

@@ -1,0 +1,510 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.LowTransportMapper">
+
+    <resultMap type="com.park.biz.domain.entity.transport.LowTransport" id="LowTransportResult">
+        <result property="id" column="id"/>
+        <result property="licensePlate" column="license_plate"/>
+        <result property="entranceNumber" column="entrance_number"/>
+        <result property="exportNumber" column="export_number"/>
+        <result property="entranceBarrier" column="entrance_barrier"/>
+        <result property="exportBarrier" column="export_barrier"/>
+        <result property="enterFactoryTime" column="enter_factory_time"/>
+        <result property="leaveFactoryTime" column="leave_factory_time"/>
+        <result property="enterFactoryPhoto" column="enter_factory_photo"/>
+        <result property="leaveFactoryPhoto" column="leave_factory_photo"/>
+        <result property="licensePlateColor" column="license_plate_color"/>
+        <result property="vehicleType" column="vehicle_type"/>
+        <result property="vin" column="vin"/>
+        <result property="registrationDate" column="registration_date"/>
+        <result property="vehicleModel" column="vehicle_model"/>
+        <result property="engineModel" column="engine_model"/>
+        <result property="engineManufacturingPlant" column="engine_manufacturing_plant"/>
+        <result property="engineNumber" column="engine_number"/>
+        <result property="fuelType" column="fuel_type"/>
+        <result property="emissionStandard" column="emission_standard"/>
+        <result property="useNature" column="use_nature"/>
+        <result property="onlineStatus" column="online_status"/>
+        <result property="vehicleChecklist" column="vehicle_checklist"/>
+        <result property="vehicleLicense" column="vehicle_license"/>
+        <result property="goodsName" column="goods_name"/>
+        <result property="transportVolume" column="transport_volume"/>
+        <result property="teamName" column="team_name"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <select id="getTodayCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM low_transport
+        WHERE del_flag = 0
+            AND enter_factory_time &gt;= CURDATE()
+            AND enter_factory_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+    </select>
+
+    <select id="getTrashCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM low_transport
+        WHERE del_flag = 0 and goods_name LIKE '%垃圾%'
+        <if test="type == 1">
+            AND enter_factory_time &gt;= CURDATE()
+            AND enter_factory_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+        </if>
+        <if test="type == 2">
+            AND enter_factory_time &gt;= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')
+            AND enter_factory_time &lt; DATE_ADD(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+        </if>
+        <if test="type == 3">
+            AND enter_factory_time &gt;= DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+            AND enter_factory_time &lt; DATE_FORMAT(NOW(), '%Y-%m-01')
+        </if>
+        <if test="type == 4">
+            AND enter_factory_time &gt;= DATE_SUB(NOW(), INTERVAL 3 MONTH)
+        </if>
+    </select>
+
+    <select id="getTrashCountByTime" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM low_transport
+        WHERE del_flag = 0 and goods_name LIKE '%垃圾%'
+        <if test="startTime != null and startTime != ''">
+            and enter_factory_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and enter_factory_time &lt; #{endTime}
+        </if>
+    </select>
+
+    <select id="getMaterialCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM low_transport
+        WHERE del_flag = 0 and (goods_name LIKE '%氨水%' OR goods_name LIKE '%煤%' OR goods_name LIKE '%原辅材料%')
+        <if test="type == 1">
+            AND enter_factory_time &gt;= CURDATE()
+            AND enter_factory_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+        </if>
+        <if test="type == 2">
+            AND enter_factory_time &gt;= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')
+            AND enter_factory_time &lt; DATE_ADD(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+        </if>
+        <if test="type == 3">
+            AND enter_factory_time &gt;= DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+            AND enter_factory_time &lt; DATE_FORMAT(NOW(), '%Y-%m-01')
+        </if>
+        <if test="type == 4">
+            AND enter_factory_time &gt;= DATE_SUB(NOW(), INTERVAL 3 MONTH)
+        </if>
+    </select>
+
+    <select id="getMaterialCountByTime" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM low_transport
+        WHERE del_flag = 0 and (goods_name LIKE '%氨水%' OR goods_name LIKE '%煤%' OR goods_name LIKE '%原辅材料%')
+        <if test="startTime != null and startTime != ''">
+            and enter_factory_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and enter_factory_time &lt; #{endTime}
+        </if>
+    </select>
+
+    <select id="getByProductCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM low_transport
+        WHERE del_flag = 0 and (goods_name LIKE '%炉渣%' OR goods_name LIKE '%飞灰%' OR goods_name LIKE '%副产物%')
+        <if test="type == 1">
+            AND enter_factory_time &gt;= CURDATE()
+            AND enter_factory_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+        </if>
+        <if test="type == 2">
+            AND enter_factory_time &gt;= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')
+            AND enter_factory_time &lt; DATE_ADD(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+        </if>
+        <if test="type == 3">
+            AND enter_factory_time &gt;= DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+            AND enter_factory_time &lt; DATE_FORMAT(NOW(), '%Y-%m-01')
+        </if>
+        <if test="type == 4">
+            AND enter_factory_time &gt;= DATE_SUB(NOW(), INTERVAL 3 MONTH)
+        </if>
+    </select>
+
+    <select id="getByProductCountByTime" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM low_transport
+        WHERE del_flag = 0 and (goods_name LIKE '%炉渣%' OR goods_name LIKE '%飞灰%' OR goods_name LIKE '%副产物%')
+        <if test="startTime != null and startTime != ''">
+            and enter_factory_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and enter_factory_time &lt; #{endTime}
+        </if>
+    </select>
+
+    <select id="getLicenseColorCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM low_transport
+        WHERE del_flag = 0 and (license_plate_color = '黄绿色' OR license_plate_color = '绿色')
+        <if test="type == 1">
+            AND enter_factory_time &gt;= CURDATE()
+            AND enter_factory_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+        </if>
+        <if test="type == 2">
+            AND enter_factory_time &gt;= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')
+            AND enter_factory_time &lt; DATE_ADD(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+        </if>
+        <if test="type == 3">
+            AND enter_factory_time &gt;= DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+            AND enter_factory_time &lt; DATE_FORMAT(NOW(), '%Y-%m-01')
+        </if>
+        <if test="type == 4">
+            AND enter_factory_time &gt;= DATE_SUB(NOW(), INTERVAL 3 MONTH)
+        </if>
+    </select>
+
+    <select id="getLicenseColorCountByTime" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM low_transport
+        WHERE del_flag = 0 and (license_plate_color = '黄绿色' OR license_plate_color = '绿色')
+        <if test="startTime != null and startTime != ''">
+            and enter_factory_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and enter_factory_time &lt; #{endTime}
+        </if>
+    </select>
+
+    <select id="getEmissionStandardCount" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM low_transport
+        WHERE del_flag = 0 and emission_standard = '国六'
+        <if test="type == 1">
+            AND enter_factory_time &gt;= CURDATE()
+            AND enter_factory_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+        </if>
+        <if test="type == 2">
+            AND enter_factory_time &gt;= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')
+            AND enter_factory_time &lt; DATE_ADD(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+        </if>
+        <if test="type == 3">
+            AND enter_factory_time &gt;= DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+            AND enter_factory_time &lt; DATE_FORMAT(NOW(), '%Y-%m-01')
+        </if>
+        <if test="type == 4">
+            AND enter_factory_time &gt;= DATE_SUB(NOW(), INTERVAL 3 MONTH)
+        </if>
+    </select>
+
+    <select id="getEmissionStandardCountByTime" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM low_transport
+        WHERE del_flag = 0 and emission_standard = '国六'
+        <if test="startTime != null and startTime != ''">
+            and enter_factory_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and enter_factory_time &lt; #{endTime}
+        </if>
+    </select>
+
+    <select id="getCleanTransportData" resultType="com.park.biz.domain.vo.cockpit.NameValue">
+        SELECT
+            CASE
+                WHEN emission_standard = '国六' THEN '国六'
+                WHEN emission_standard = '零排放' THEN '零排放'
+                WHEN emission_standard IN ('国五', '国四', '国三') THEN '国五及以下'
+                WHEN emission_standard = '未登记' THEN '未登记'
+                ELSE '其他'
+                END AS  `name`,
+            COUNT(*) AS `value`
+        FROM
+            low_transport
+        WHERE del_flag = 0
+        <if test="type == 1">
+            AND enter_factory_time &gt;= CURDATE()
+            AND enter_factory_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+        </if>
+        <if test="type == 2">
+            AND enter_factory_time &gt;= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')
+            AND enter_factory_time &lt; DATE_ADD(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+        </if>
+        <if test="type == 3">
+            AND enter_factory_time &gt;= DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+            AND enter_factory_time &lt; DATE_FORMAT(NOW(), '%Y-%m-01')
+        </if>
+        <if test="type == 4">
+            AND enter_factory_time &gt;= DATE_SUB(NOW(), INTERVAL 3 MONTH)
+        </if>
+        GROUP BY
+            CASE
+                WHEN emission_standard = '国六' THEN '国六'
+                WHEN emission_standard = '零排放' THEN '零排放'
+                WHEN emission_standard IN ('国五', '国四', '国三') THEN '国五及以下'
+                WHEN emission_standard = '未登记' THEN '未登记'
+                ELSE '其他'
+                END
+        ORDER BY
+            FIELD( `name`, '国六', '零排放', '国五及以下', '未登记', '其他')
+    </select>
+
+    <select id="getCleanTransportDataByTime" resultType="com.park.biz.domain.vo.cockpit.NameValue">
+        SELECT
+        CASE
+        WHEN emission_standard = '国六' THEN '国六'
+        WHEN emission_standard = '零排放' THEN '零排放'
+        WHEN emission_standard IN ('国五', '国四', '国三') THEN '国五及以下'
+        WHEN emission_standard = '未登记' THEN '未登记'
+        ELSE '其他'
+        END AS  `name`,
+        COUNT(*) AS `value`
+        FROM
+        low_transport
+        WHERE del_flag = 0
+        <if test="startTime != null and startTime != ''">
+            and enter_factory_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and enter_factory_time &lt; #{endTime}
+        </if>
+        GROUP BY
+        CASE
+        WHEN emission_standard = '国六' THEN '国六'
+        WHEN emission_standard = '零排放' THEN '零排放'
+        WHEN emission_standard IN ('国五', '国四', '国三') THEN '国五及以下'
+        WHEN emission_standard = '未登记' THEN '未登记'
+        ELSE '其他'
+        END
+        ORDER BY
+        FIELD( `name`, '国六', '零排放', '国五及以下', '未登记', '其他')
+    </select>
+
+    <select id="getTransportVolumeSum" resultType="com.park.biz.domain.vo.cockpit.NameValue">
+        SELECT '生活垃圾' AS name,
+               COALESCE(SUM(transport_volume), 0) AS value
+        FROM low_transport
+        WHERE del_flag = 0 and (goods_name LIKE '%生活垃圾%' OR goods_name LIKE '%陈腐垃圾%' OR goods_name LIKE '%易腐垃圾%' OR goods_name LIKE '%厨余垃圾%')
+        <if test="type == 1">
+            AND enter_factory_time &gt;= CURDATE()
+            AND enter_factory_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+        </if>
+        <if test="type == 2">
+            AND enter_factory_time &gt;= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')
+            AND enter_factory_time &lt; DATE_ADD(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+        </if>
+        <if test="type == 3">
+            AND enter_factory_time &gt;= DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+            AND enter_factory_time &lt; DATE_FORMAT(NOW(), '%Y-%m-01')
+        </if>
+        <if test="type == 4">
+            AND enter_factory_time &gt;= DATE_SUB(NOW(), INTERVAL 3 MONTH)
+        </if>
+        UNION ALL
+        SELECT '原辅材料' AS name,
+               COALESCE(SUM(transport_volume), 0) AS value
+        FROM low_transport
+        WHERE del_flag = 0 and (goods_name LIKE '%氨水%' OR goods_name LIKE '%煤%' OR goods_name LIKE '%原辅材料%')
+        <if test="type == 1">
+            AND enter_factory_time &gt;= CURDATE()
+            AND enter_factory_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+        </if>
+        <if test="type == 2">
+            AND enter_factory_time &gt;= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')
+            AND enter_factory_time &lt; DATE_ADD(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+        </if>
+        <if test="type == 3">
+            AND enter_factory_time &gt;= DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+            AND enter_factory_time &lt; DATE_FORMAT(NOW(), '%Y-%m-01')
+        </if>
+        <if test="type == 4">
+            AND enter_factory_time &gt;= DATE_SUB(NOW(), INTERVAL 3 MONTH)
+        </if>
+        UNION ALL
+        SELECT '副产物' AS name,
+               COALESCE(SUM(transport_volume), 0) AS value
+        FROM low_transport
+        WHERE del_flag = 0 and (goods_name LIKE '%炉渣%' OR goods_name LIKE '%飞灰%' OR goods_name LIKE '%副产物%')
+        <if test="type == 1">
+            AND enter_factory_time &gt;= CURDATE()
+            AND enter_factory_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+        </if>
+        <if test="type == 2">
+            AND enter_factory_time &gt;= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')
+            AND enter_factory_time &lt; DATE_ADD(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+        </if>
+        <if test="type == 3">
+            AND enter_factory_time &gt;= DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+            AND enter_factory_time &lt; DATE_FORMAT(NOW(), '%Y-%m-01')
+        </if>
+        <if test="type == 4">
+            AND enter_factory_time &gt;= DATE_SUB(NOW(), INTERVAL 3 MONTH)
+        </if>
+    </select>
+
+    <select id="getTransportVolumeSumByTime" resultType="com.park.biz.domain.vo.cockpit.NameValue">
+        SELECT '生活垃圾' AS name,
+               COALESCE(SUM(transport_volume), 0) AS value
+        FROM low_transport
+        WHERE del_flag = 0 and (goods_name LIKE '%生活垃圾%' OR goods_name LIKE '%陈腐垃圾%' OR goods_name LIKE '%易腐垃圾%' OR goods_name LIKE '%厨余垃圾%')
+        <if test="startTime != null and startTime != ''">
+            and enter_factory_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and enter_factory_time &lt; #{endTime}
+        </if>
+        UNION ALL
+        SELECT '原辅材料' AS name,
+               COALESCE(SUM(transport_volume), 0) AS value
+        FROM low_transport
+        WHERE del_flag = 0 and (goods_name LIKE '%氨水%' OR goods_name LIKE '%煤%' OR goods_name LIKE '%原辅材料%')
+        <if test="startTime != null and startTime != ''">
+            and enter_factory_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and enter_factory_time &lt; #{endTime}
+        </if>
+        UNION ALL
+        SELECT '副产物' AS name,
+               COALESCE(SUM(transport_volume), 0) AS value
+        FROM low_transport
+        WHERE del_flag = 0 and (goods_name LIKE '%炉渣%' OR goods_name LIKE '%飞灰%' OR goods_name LIKE '%副产物%')
+        <if test="startTime != null and startTime != ''">
+            and enter_factory_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and enter_factory_time &lt; #{endTime}
+        </if>
+    </select>
+
+    <select id="getTransportVolumeSumEmission" resultType="com.park.biz.domain.vo.cockpit.NameValue">
+        SELECT '国六' AS name,
+               COALESCE(SUM(transport_volume), 0) AS value
+        FROM low_transport
+        WHERE del_flag = 0 and emission_standard = '国六'
+        <if test="type == 1">
+            AND enter_factory_time &gt;= CURDATE()
+            AND enter_factory_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+        </if>
+        <if test="type == 2">
+            AND enter_factory_time &gt;= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')
+            AND enter_factory_time &lt; DATE_ADD(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+        </if>
+        <if test="type == 3">
+            AND enter_factory_time &gt;= DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+            AND enter_factory_time &lt; DATE_FORMAT(NOW(), '%Y-%m-01')
+        </if>
+        <if test="type == 4">
+            AND enter_factory_time &gt;= DATE_SUB(NOW(), INTERVAL 3 MONTH)
+        </if>
+        UNION ALL
+        SELECT '零排放' AS name,
+               COALESCE(SUM(transport_volume), 0) AS value
+        FROM low_transport
+        WHERE del_flag = 0 and emission_standard = '零排放'
+        <if test="type == 1">
+            AND enter_factory_time &gt;= CURDATE()
+            AND enter_factory_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+        </if>
+        <if test="type == 2">
+            AND enter_factory_time &gt;= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')
+            AND enter_factory_time &lt; DATE_ADD(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+        </if>
+        <if test="type == 3">
+            AND enter_factory_time &gt;= DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+            AND enter_factory_time &lt; DATE_FORMAT(NOW(), '%Y-%m-01')
+        </if>
+        <if test="type == 4">
+            AND enter_factory_time &gt;= DATE_SUB(NOW(), INTERVAL 3 MONTH)
+        </if>
+        UNION ALL
+        SELECT '国五及以下' AS name,
+               COALESCE(SUM(transport_volume), 0) AS value
+        FROM low_transport
+        WHERE del_flag = 0 and (emission_standard = '国五' OR emission_standard = '国四' OR emission_standard = '国三')
+        <if test="type == 1">
+            AND enter_factory_time &gt;= CURDATE()
+            AND enter_factory_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+        </if>
+        <if test="type == 2">
+            AND enter_factory_time &gt;= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')
+            AND enter_factory_time &lt; DATE_ADD(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+        </if>
+        <if test="type == 3">
+            AND enter_factory_time &gt;= DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+            AND enter_factory_time &lt; DATE_FORMAT(NOW(), '%Y-%m-01')
+        </if>
+        <if test="type == 4">
+            AND enter_factory_time &gt;= DATE_SUB(NOW(), INTERVAL 3 MONTH)
+        </if>
+        UNION ALL
+        SELECT '未登记' AS name,
+               COALESCE(SUM(transport_volume), 0) AS value
+        FROM low_transport
+        WHERE del_flag = 0 and emission_standard = '未登记'
+        <if test="type == 1">
+            AND enter_factory_time &gt;= CURDATE()
+            AND enter_factory_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+        </if>
+        <if test="type == 2">
+            AND enter_factory_time &gt;= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')
+            AND enter_factory_time &lt; DATE_ADD(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+        </if>
+        <if test="type == 3">
+            AND enter_factory_time &gt;= DATE_SUB(DATE_FORMAT(NOW(), '%Y-%m-01'), INTERVAL 1 MONTH)
+            AND enter_factory_time &lt; DATE_FORMAT(NOW(), '%Y-%m-01')
+        </if>
+        <if test="type == 4">
+            AND enter_factory_time &gt;= DATE_SUB(NOW(), INTERVAL 3 MONTH)
+        </if>
+    </select>
+
+    <select id="getTransportVolumeSumEmissionByTime" resultType="com.park.biz.domain.vo.cockpit.NameValue">
+        SELECT '国六' AS name,
+               COALESCE(SUM(transport_volume), 0) AS value
+        FROM low_transport
+        WHERE del_flag = 0 and emission_standard = '国六'
+        <if test="startTime != null and startTime != ''">
+            and enter_factory_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and enter_factory_time &lt; #{endTime}
+        </if>
+        UNION ALL
+        SELECT '零排放' AS name,
+               COALESCE(SUM(transport_volume), 0) AS value
+        FROM low_transport
+        WHERE del_flag = 0 and emission_standard = '零排放'
+        <if test="startTime != null and startTime != ''">
+            and enter_factory_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and enter_factory_time &lt; #{endTime}
+        </if>
+        UNION ALL
+        SELECT '国五及以下' AS name,
+               COALESCE(SUM(transport_volume), 0) AS value
+        FROM low_transport
+        WHERE del_flag = 0 and (emission_standard = '国五' OR emission_standard = '国四' OR emission_standard = '国三')
+        <if test="startTime != null and startTime != ''">
+            and enter_factory_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and enter_factory_time &lt; #{endTime}
+        </if>
+        UNION ALL
+        SELECT '未登记' AS name,
+               COALESCE(SUM(transport_volume), 0) AS value
+        FROM low_transport
+        WHERE del_flag = 0 and emission_standard = '未登记'
+        <if test="startTime != null and startTime != ''">
+            and enter_factory_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            and enter_factory_time &lt; #{endTime}
+        </if>
+    </select>
+</mapper>

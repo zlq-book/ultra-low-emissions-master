@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.AlarmHandleProcessMapper">
+
+    <resultMap type="com.park.biz.domain.entity.alarm.AlarmHandleProcess" id="AlarmHandleProcessResult">
+        <result property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="alarmId" column="alarm_id"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="alarmContent" column="alarm_content"/>
+        <result property="alarmName" column="alarm_name"/>
+        <result property="pointType" column="point_type"/>
+        <result property="processOrder" column="process_order"/>
+        <result property="handleState" column="handle_state"/>
+        <result property="handleResult" column="handle_result"/>
+        <result property="handlePic" column="handle_pic"/>
+        <result property="handled" column="handled"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="sonId" column="son_id"/>
+        <result property="handleTime" column="handle_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <update id="revoke">
+        update alarm_handle_process
+        set handle_state = 5,handled=1
+        where del_flag = 0
+          and alarm_id  = #{alarmId}
+    </update>
+
+    <update id="ignore">
+        update alarm_handle_process
+        set handle_state = 6,handled=1
+        where del_flag = 0
+          and alarm_id  = #{alarmId}
+    </update>
+    <update id="retreat">
+        update alarm_handle_process
+        set handle_state = 2,handled=1
+        where del_flag = 0
+          and process_order = 1
+          and id = #{processId}
+    </update>
+    <update id="end">
+        update alarm_handle_process
+        set handle_state = 6,handled=1
+        where del_flag = 0
+          and alarm_id  = #{alarmId}
+    </update>
+    <select id="processListForAlarm" resultType="com.park.biz.domain.entity.alarm.AlarmHandleProcess">
+        SELECT aa.dept_name,aa.user_name,aa.alarm_id,bb.handle_pic,bb.handle_result FROM alarm_handle_process aa JOIN ( SELECT handle_pic, handle_result, alarm_id FROM alarm_handle_process WHERE alarm_id =  #{alarmId} AND process_order = 2 ) AS bb ON aa.alarm_id = bb.alarm_id where aa.alarm_id = #{alarmId} and aa.process_order=1 ;
+    </select>
+
+</mapper>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.DrainSensorMapper">
+
+    <update id="updateLatestValueById">
+        update drain_sensor
+        set sensor_latest_value = #{sensorLatestValue}, update_time = now()
+        where id = #{id}
+    </update>
+
+    <update id="updateLatestValueByDeviceIdAndSensorName">
+        update drain_sensor
+        set sensor_latest_value = #{sensorLatestValue}, update_time = now()
+        where del_flag = 0
+          and device_id = #{deviceId}
+          and sensor_name = #{sensorName}
+    </update>
+
+    <update id="updateWarnMinValueByDeviceTyoeAndValue">
+        update drain_sensor
+        set sensor_warning_min_value = #{newValue},
+            update_time = now()
+        where del_flag = 0
+          and device_id in (select id from drain_device where del_flag = 0 and device_type = #{deviceType})
+          and sensor_code = #{sensorCode}
+          and sensor_warning_min_value = #{oldValue}
+    </update>
+
+    <update id="updateWarnMaxValueByDeviceTyoeAndValue">
+        update drain_sensor
+        set sensor_warning_max_value = #{newValue},
+            update_time = now()
+        where del_flag = 0
+          and device_id in (select id from drain_device where del_flag = 0 and device_type = #{deviceType})
+          and sensor_code = #{sensorCode}
+          and sensor_warning_max_value = #{oldValue}
+    </update>
+
+    <select id="getSensorUnitList" resultType="com.park.biz.domain.vo.drain.SensorUnitVo">
+        select id,sensor_code,sensor_name,sensor_unit
+        from drain_sensor
+        where device_id = #{deviceId} and del_flag=0
+        union all
+        select 0 id,`code` as sensor_code, `name` as sensor_name,unit as sensor_unit
+        from alarm_public_condition
+    </select>
+</mapper>

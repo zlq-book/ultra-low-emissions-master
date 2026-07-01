@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.AlarmPlanDetailMapper">
+
+    <resultMap type="com.park.biz.domain.entity.alarm.AlarmPlanDetail" id="AlarmPlanDetailResult">
+        <result property="planId" column="plan_id"/>
+        <result property="uuid" column="uuid"/>
+        <result property="groupName" column="group_name"/>
+        <result property="groupSort" column="group_sort"/>
+        <result property="message" column="message"/>
+        <result property="deviceId" column="device_id"/>
+        <result property="sensorId" column="sensor_id"/>
+        <result property="sensorName" column="sensor_name"/>
+        <result property="sensorCode" column="sensor_code"/>
+        <result property="alarmType" column="alarm_type"/>
+        <result property="sensorWarningMinValue" column="sensor_warning_min_value"/>
+        <result property="sensorWarningMaxValue" column="sensor_warning_max_value"/>
+        <result property="sensorUnit" column="sensor_unit"/>
+        <result property="ruleType" column="rule_type"/>
+        <result property="rule" column="rule"/>
+        <result property="ifTime" column="if_time"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+</mapper>

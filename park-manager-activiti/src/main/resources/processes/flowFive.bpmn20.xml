@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:activiti="http://activiti.org/bpmn" targetNamespace="http://www.activiti.org/processdef" exporter="Camunda Modeler" exporterVersion="3.0.0">
+  <process id="flowFive" name="flowFive" isExecutable="true">
+    <startEvent id="sid-9d064422-4db8-48d4-b425-4225d34ff064" name="事件生成"/>
+    <userTask id="DX_BUS_REVIEWERS_REVIEW_START" name="业务审核人员审核事件" camunda:candidateUsers="${flow.busReviewers}" activiti:candidateUsers="${flow.busReviewers}" activiti:formKey="FO_PARK_MAGE_AUDIT">
+      <extensionElements/>
+    </userTask>
+    <exclusiveGateway id="sid-7348b7c1-5b6f-4577-bb5e-41454c93976f" name="审核"/>
+    <endEvent id="sid-2d6e015d-6572-40e1-b5f6-391f5a671e80" name="事件归档"/>
+    <sequenceFlow id="sid-e9ef99e6-9c11-439c-8f63-1c3165bf79d3" name="推送业务审核人员" sourceRef="sid-9d064422-4db8-48d4-b425-4225d34ff064" targetRef="DX_BUS_REVIEWERS_REVIEW_START"/>
+    <sequenceFlow id="sid-4c835f55-6045-405a-8e85-e343ce438bda" name="忽略" sourceRef="sid-7348b7c1-5b6f-4577-bb5e-41454c93976f" targetRef="sid-2d6e015d-6572-40e1-b5f6-391f5a671e80">
+      <conditionExpression xsi:type="tFormalExpression">${!flow.isPass}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sid-1ddab213-6ba1-4c52-bcc8-c31e235fccab" name="审核通过" sourceRef="sid-7348b7c1-5b6f-4577-bb5e-41454c93976f" targetRef="DX_BUS_REVIEWERS_DISTRIBUTION">
+      <conditionExpression xsi:type="tFormalExpression">${flow.isPass}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sid-deec288a-ae47-4af9-9191-89abd68ca851" name="审核" sourceRef="DX_BUS_REVIEWERS_REVIEW_START" targetRef="sid-7348b7c1-5b6f-4577-bb5e-41454c93976f"/>
+    <userTask id="DX_BUS_REVIEWERS_DISTRIBUTION" name="事件派发" camunda:assignee="${flow.busReviewer}" activiti:assignee="${flow.busReviewer}">
+      <incoming>SequenceFlow_18dpnjv</incoming>
+    </userTask>
+    <sequenceFlow id="sid-3c5a401b-c932-4085-9f02-9c9ec4ce24e9" name="分配给项目负责人" sourceRef="DX_BUS_REVIEWERS_DISTRIBUTION" targetRef="DX_DEPARTMENT_HEADER_DISPOSAL"/>
+    <sequenceFlow id="sid-87df20f7-9982-4428-9c4d-77b2eff0bc5a" name="处置状态判断" sourceRef="DX_DEPARTMENT_HEADER_DISPOSAL" targetRef="sid-76bf5f0a-b4bf-4707-921e-fc12555d6778"/>
+    <userTask id="DX_DEPARTMENT_HEADER_DISPOSAL" name="多部门负责人审核派发" camunda:assignee="${manager}" activiti:assignee="${manager}">
+      <multiInstanceLoopCharacteristics camunda:collection="${flow.managerList}" camunda:elementVariable="manager" activiti:collection="${flow.managerList}" activiti:elementVariable="manager">
+        <completionCondition>${flow.allTasksRejected == false}</completionCondition>
+      </multiInstanceLoopCharacteristics>
+    </userTask>
+    <exclusiveGateway id="sid-76bf5f0a-b4bf-4707-921e-fc12555d6778">
+      <incoming>sid-87df20f7-9982-4428-9c4d-77b2eff0bc5a</incoming>
+      <outgoing>SequenceFlow_02wkcsl</outgoing>
+      <outgoing>SequenceFlow_18dpnjv</outgoing>
+    </exclusiveGateway>
+    <userTask id="DX_BUS_REVIEWERS_REVIEW_END" name="业务审核人员审核事件" camunda:candidateUsers="${flow.busReviewers}" activiti:candidateUsers="${flow.busReviewers}">
+      <incoming>SequenceFlow_1fy8bmj</incoming>
+      <outgoing>SequenceFlow_0vpvq04</outgoing>
+    </userTask>
+    <sequenceFlow id="SequenceFlow_02wkcsl" name="事件已处置" sourceRef="sid-76bf5f0a-b4bf-4707-921e-fc12555d6778" targetRef="DX_DEPARTMENT_DISPOSER_DISPOSAL">
+      <conditionExpression xsi:type="tFormalExpression">${!flow.allTasksRejected}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="SequenceFlow_18dpnjv" name="所有部门负责人都退回" sourceRef="sid-76bf5f0a-b4bf-4707-921e-fc12555d6778" targetRef="DX_BUS_REVIEWERS_DISTRIBUTION">
+      <conditionExpression xsi:type="tFormalExpression">${flow.allTasksRejected}</conditionExpression>
+    </sequenceFlow>
+    <endEvent id="EndEvent_00xolnk" name="事件归档">
+      <incoming>SequenceFlow_0vpvq04</incoming>
+    </endEvent>
+    <sequenceFlow id="SequenceFlow_0vpvq04" sourceRef="DX_BUS_REVIEWERS_REVIEW_END" targetRef="EndEvent_00xolnk"/>
+    <userTask id="DX_DEPARTMENT_DISPOSER_DISPOSAL" name="部门处置人处置" camunda:assignee="${flow.disposer}" activiti:assignee="${flow.disposer}">
+      <incoming>SequenceFlow_02wkcsl</incoming>
+      <outgoing>SequenceFlow_1fy8bmj</outgoing>
+    </userTask>
+    <sequenceFlow id="SequenceFlow_1fy8bmj" name="部门人员已处置" sourceRef="DX_DEPARTMENT_DISPOSER_DISPOSAL" targetRef="DX_BUS_REVIEWERS_REVIEW_END"/>
+  </process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_flowFive">
+    <bpmndi:BPMNPlane id="BPMNPlane_flowFive" bpmnElement="flowFive">
+      <bpmndi:BPMNShape id="sid-135efbe7-126b-4a85-8c0a-3490e50510b1" bpmnElement="sid-9d064422-4db8-48d4-b425-4225d34ff064">
+        <omgdc:Bounds x="191" y="111" width="30" height="30"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="184" y="81" width="44" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sid-d3c95b18-87c2-4bb2-9858-68d192ee896c" bpmnElement="DX_BUS_REVIEWERS_REVIEW_START">
+        <omgdc:Bounds x="156" y="205" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sid-fe8adbe9-13c8-4ab8-8a79-eb77c708d4aa" bpmnElement="sid-7348b7c1-5b6f-4577-bb5e-41454c93976f" isMarkerVisible="true">
+        <omgdc:Bounds x="186" y="334" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="195" y="374" width="22" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sid-daea2757-1bda-49c4-858c-a45cb0659a4b" bpmnElement="sid-2d6e015d-6572-40e1-b5f6-391f5a671e80">
+        <omgdc:Bounds x="279" y="339" width="30" height="30"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="272" y="369" width="44" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="sid-8f8dff6f-1375-48f2-856c-0dc0b58e48c3" bpmnElement="sid-e9ef99e6-9c11-439c-8f63-1c3165bf79d3">
+        <omgdi:waypoint x="206.00006000000002" y="140.75"/>
+        <omgdi:waypoint x="206.00006" y="205.18182"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="180" y="163" width="88" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sid-083a082f-2723-40ec-aad2-cf6d8f846804" bpmnElement="sid-4c835f55-6045-405a-8e85-e343ce438bda">
+        <omgdi:waypoint x="226" y="353.982666"/>
+        <omgdi:waypoint x="279.03024" y="353.9826813"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="242" y="329" width="22" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sid-ecf79e54-0cba-4ba8-86e3-b60906682aed" bpmnElement="sid-1ddab213-6ba1-4c52-bcc8-c31e235fccab">
+        <omgdi:waypoint x="206" y="373.982666"/>
+        <omgdi:waypoint x="206" y="446"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="199" y="400" width="44" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="sid-d7a40d9d-2c33-4cf2-9ad8-05d5c9ecd655" bpmnElement="sid-deec288a-ae47-4af9-9191-89abd68ca851">
+        <omgdi:waypoint x="206" y="285.18182"/>
+        <omgdi:waypoint x="206" y="333.982666"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="210" y="300" width="22" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-8d102477-682f-4ada-9ff0-f80cfe8df7d5" bpmnElement="DX_BUS_REVIEWERS_DISTRIBUTION">
+        <omgdc:Bounds x="156" y="446" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-50060a66-4cac-481c-a07c-7007c9df7736" bpmnElement="sid-3c5a401b-c932-4085-9f02-9c9ec4ce24e9">
+        <omgdi:waypoint x="206" y="526"/>
+        <omgdi:waypoint x="206" y="586.00002"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="180" y="553" width="88" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge-109ad2b2-b22c-463b-970f-cecc35256776" bpmnElement="sid-87df20f7-9982-4428-9c4d-77b2eff0bc5a">
+        <omgdi:waypoint x="206" y="661"/>
+        <omgdi:waypoint x="206" y="722"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="189" y="687" width="66" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-798d3ae1-1e7b-4561-a90b-2e2f88f46949" bpmnElement="DX_DEPARTMENT_HEADER_DISPOSAL">
+        <omgdc:Bounds x="156" y="581" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ExclusiveGateway_0xu3aou_di" bpmnElement="sid-76bf5f0a-b4bf-4707-921e-fc12555d6778" isMarkerVisible="true">
+        <omgdc:Bounds x="181" y="722" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UserTask_1ruamjd_di" bpmnElement="DX_BUS_REVIEWERS_REVIEW_END">
+        <omgdc:Bounds x="156" y="965" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_02wkcsl_di" bpmnElement="SequenceFlow_02wkcsl">
+        <omgdi:waypoint x="206" y="772"/>
+        <omgdi:waypoint x="206" y="827"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="195" y="796" width="55" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_18dpnjv_di" bpmnElement="SequenceFlow_18dpnjv">
+        <omgdi:waypoint x="231" y="747"/>
+        <omgdi:waypoint x="422" y="747"/>
+        <omgdi:waypoint x="422" y="486"/>
+        <omgdi:waypoint x="260" y="486"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="401" y="620" width="77" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="EndEvent_00xolnk_di" bpmnElement="EndEvent_00xolnk">
+        <omgdc:Bounds x="188" y="1088" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="185" y="1131" width="44" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_0vpvq04_di" bpmnElement="SequenceFlow_0vpvq04">
+        <omgdi:waypoint x="206" y="1045"/>
+        <omgdi:waypoint x="206" y="1088"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="UserTask_1lrao78_di" bpmnElement="DX_DEPARTMENT_DISPOSER_DISPOSAL">
+        <omgdc:Bounds x="156" y="827" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_1fy8bmj_di" bpmnElement="SequenceFlow_1fy8bmj">
+        <omgdi:waypoint x="206" y="907"/>
+        <omgdi:waypoint x="206" y="965"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="184" y="933" width="77" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

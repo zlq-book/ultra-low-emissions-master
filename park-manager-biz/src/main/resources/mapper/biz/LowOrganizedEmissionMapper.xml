@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.LowOrganizedEmissionMapper">
+
+    <resultMap type="com.park.biz.domain.entity.emission.LowOrganizedEmission" id="id">
+        <result property="id" column="id"/>
+        <result property="productionGovernanceProcess" column="production_governance_process"/>
+        <result property="facilityName" column="facility_name"/>
+        <result property="requirement" column="requirement"/>
+        <result property="currentStatus" column="current_status"/>
+        <result property="designParameter" column="design_parameter"/>
+        <result property="img" column="img"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+
+    <select id="selectByKeyword" resultType="com.park.biz.domain.vo.emission.LowOrganizedEmissionVo">
+        select * from `low_organized_emission_equipment`
+        <where>
+            del_flag = 0
+            <if test="keyword != null and keyword != ''">
+                And(
+                production_governance_process LIKE CONCAT('%', #{keyword}, '%')
+                OR facility_name LIKE CONCAT('%', #{keyword}, '%')
+                OR requirement LIKE CONCAT('%', #{keyword}, '%')
+                OR current_status LIKE CONCAT('%', #{keyword}, '%')
+                OR design_parameter LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+        order by id desc
+    </select>
+</mapper>
+
+

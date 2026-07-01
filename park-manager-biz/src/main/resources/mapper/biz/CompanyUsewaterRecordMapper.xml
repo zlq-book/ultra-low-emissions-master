@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.CompanyUsewaterRecordMapper">
+
+    <select id="selectCompanyLatestWaterRecord" resultType="com.park.biz.domain.dto.CompanyWaterRecordDto">
+        select cur.company_id,
+               cur.company_name,
+               cur.record_month,
+               cur.water_volume as usewaterVolume,
+               cdr.water_volume as drainVolume
+        from company_usewater_record cur
+                 join company_drain_record cdr
+                      on cdr.company_id = cur.company_id and cdr.record_month = cur.record_month
+        where cur.del_flag = 0
+          and cdr.del_flag = 0
+          and cur.company_id = #{companyId}
+          and cdr.company_id = #{companyId}
+        order by cur.record_month desc
+        limit 1
+    </select>
+
+    <select id="countMonth" resultType="com.park.biz.domain.dto.MonthStatsDto">
+        select record_month month, count(id) as size
+        from company_usewater_record
+        <where>
+            and del_flag = 0
+            <if test="year != null and year != ''">
+                and LEFT(record_month,4) = #{year}
+            </if>
+        </where>
+        group by month
+    </select>
+
+    <select id="sumByCompanyIdAndRecordMonth" resultType="java.lang.Double">
+        select SUM(cur.water_volume)
+        from company_usewater_record cur
+        where cur.del_flag = 0
+          and cur.company_id = #{companyId}
+          and cur.record_month = #{recordMonth}
+    </select>
+
+</mapper>

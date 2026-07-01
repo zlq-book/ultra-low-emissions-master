@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.LowNonRoadMachineMapper">
+
+    <resultMap type="com.park.biz.domain.entity.transport.LowNonRoadMachine" id="id">
+        <result property="id" column="id"/>
+        <result property="enRegisterCode" column="en_register_code"/>
+        <result property="machineCreateDate" column="machine_create_date"/>
+        <result property="emissionPhase" column="emission_phase"/>
+        <result property="fuelType" column="fuel_type"/>
+        <result property="machineType" column="machine_type"/>
+        <result property="machineCode" column="machine_code"/>
+        <result property="machineModel" column="machine_model"/>
+        <result property="engineModel" column="engine_model"/>
+        <result property="engineFactory" column="engine_factory"/>
+        <result property="engineCode" column="engine_code"/>
+        <result property="carImage" column="car_image"/>
+        <result property="engineNameplateImage" column="engine_nameplate_image"/>
+        <result property="machineEnLabelImage" column="machine_en_label_image"/>
+        <result property="owner" column="owner"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+
+</mapper>

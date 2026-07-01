@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.CompanyRectificationRecordsMapper">
+    <resultMap type="com.park.biz.domain.entity.company.CompanyRectificationRecords" id="CompanyRectificationRecordsResult">
+        <result property="id" column="id"/>
+        <result property="problemId" column="problem_id"/>
+        <result property="specialId" column="special_id"/>
+        <result property="rectificationMeasures" column="rectification_measures"/>
+        <result property="rectificationStatus" column="rectification_status"/>
+        <result property="rectificationPic" column="rectification_pic"/>
+        <result property="rectificationTime" column="rectification_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <select id="queryByProblemId" resultType="com.park.biz.domain.vo.company.CompanyRectificationRecordsVo">
+        SELECT a.*
+        FROM `company_rectification_records` a
+        WHERE a.problem_id= #{id}
+        and a.del_flag = 0
+    </select>
+
+    <select id="queryBySpecialId" resultType="com.park.biz.domain.vo.company.CompanyRectificationRecordsVo">
+        SELECT a.*
+        FROM `company_rectification_records` a
+        WHERE a.special_id= #{id}
+        and a.del_flag = 0
+    </select>
+</mapper>

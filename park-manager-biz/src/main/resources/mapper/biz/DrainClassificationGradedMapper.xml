@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.DrainClassificationGradedMapper">
+
+    <resultMap type="com.park.biz.domain.entity.drain.DrainClassificationGraded" id="DrainClassificationGradedResult">
+        <result property="id" column="id"/>
+        <result property="drainId" column="drain_id"/>
+        <result property="drainSerial" column="drain_serial"/>
+        <result property="drainName" column="drain_name"/>
+        <result property="ratingLevel" column="rating_level"/>
+        <result property="totalScore" column="total_score"/>
+        <result property="isVetoIndicators" column="is_veto_indicators"/>
+        <result property="problemDiscoveryScore" column="problem_discovery_score"/>
+        <result property="intelligentMonitorScore" column="intelligent_monitor_score"/>
+        <result property="standardizedConstructionScore" column="standardized_construction_score"/>
+        <result property="lastedTime" column="lasted_time"/>
+        <result property="isHistroy" column="is_histroy"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <select id="selectPageDrainClassificationGradedList" resultType="com.park.biz.domain.vo.drain.DrainClassificationGradedVo">
+        select t1.*
+        from drain_classification_graded t1
+                 INNER JOIN (select date(create_time),MAX(id) as id from drain_classification_graded where del_flag = 0 GROUP BY date(create_time),drain_id) t2
+        on t1.id =t2.id
+        WHERE t1.drain_id = #{graded.drainId}
+        <if test="graded.searchStartTime != null">
+            and t1.create_time >= #{graded.searchStartTime}
+        </if>
+        <if test="graded.searchEndTime != null">
+            and t1.create_time &lt;= #{graded.searchEndTime}
+        </if>
+        ORDER BY t1.create_time desc
+    </select>
+
+    <select id="getGradedList30" resultType="com.park.biz.domain.vo.drain.DrainClassificationGradedVo">
+        select t1.*
+        from drain_classification_graded t1
+        INNER JOIN (select date(create_time),MAX(id) as id from drain_classification_graded where del_flag = 0 GROUP BY date(create_time),drain_id) t2
+        on t1.id =t2.id
+        WHERE t1.drain_id = #{drainId} and t1.create_time >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+        ORDER BY t1.create_time asc
+    </select>
+
+    <select id="getGradedList7" resultType="com.park.biz.domain.vo.drain.DrainClassificationGradedVo">
+        select t1.*
+        from drain_classification_graded t1
+                 INNER JOIN (select date(create_time),MAX(id) as id from drain_classification_graded where del_flag = 0 GROUP BY date(create_time),drain_id) t2
+        on t1.id =t2.id
+        WHERE t1.drain_id = #{drainId} and t1.create_time >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
+        ORDER BY t1.create_time asc
+    </select>
+
+    <select id="getDrainGradedNums" resultType="com.park.biz.domain.vo.drain.DrainClassificationGradedLevelNumVo">
+        SELECT rating_level,COUNT(1) as levelSum
+        FROM `drain_classification_graded` a
+        where is_histroy = '0' and del_flag = '0'
+        GROUP BY rating_level
+    </select>
+</mapper>

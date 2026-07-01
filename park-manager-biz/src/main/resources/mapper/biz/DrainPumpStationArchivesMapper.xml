@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.DrainPumpStationArchivesMapper">
+
+    <select id="selectPointList" resultType="com.park.biz.domain.vo.PointVo">
+        select id as pointId,
+               2300 as pointType,
+               pump_station_name as pointName,
+               pump_station_serial as pointNo,
+               location_name as pointLocation,
+               lon as pointLongitude,
+               lat as pointLatitude
+        from drain_pump_station_archives
+        where del_flag = 0
+          and lon is not null
+          and lat is not null
+    </select>
+
+    <select id="selectLastNo" resultType="com.park.biz.domain.entity.drain.DrainPumpStationArchives">
+        select *
+        from drain_pump_station_archives
+        where del_flag = 0
+        order by pump_station_serial desc
+        limit 1
+    </select>
+
+
+</mapper>

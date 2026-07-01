@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.PatrolTaskPointMapper">
+
+    <select id="selectPageUserTaskPointList" resultType="com.park.biz.domain.vo.patrol.PatrolTaskPointVo">
+        select ptp.*,pp.patrol_rate as patrolRate from patrol_task_point ptp
+        left join patrol_task pt on pt.id = ptp.task_id
+        left join patrol_plan pp on pp.id = ptp.plan_id
+        <where>
+            and ptp.del_flag = '0'
+            and pt.del_flag = '0'
+            and pp.del_flag = '0'
+            and pt.task_status = 1
+            <if test="bo.searchValue != null and bo.searchValue != ''">
+                and (
+                pp.plan_name like concat('%', #{bo.searchValue}, '%')
+                or pt.task_name like concat('%', #{bo.searchValue}, '%')
+                )
+            </if>
+            <if test="bo.userId != null">
+                and FIND_IN_SET(#{bo.userId},ptp.executor_ids)
+            </if>
+            <if test="bo.patrolTaskPointStatus != null">
+                and ptp.patrol_task_point_status = #{bo.patrolTaskPointStatus}
+            </if>
+            <if test="bo.searchStartTime != null">
+                <![CDATA[ AND DATE_FORMAT(ptp.start_date, '%Y-%m-%d %H:%T:%s') >= DATE_FORMAT(#{bo.searchStartTime}, '%Y-%m-%d %H:%T:%s')   ]]>
+            </if>
+            <if test="bo.searchEndTime != null">
+                <![CDATA[ AND DATE_FORMAT(ptp.end_date, '%Y-%m-%d %H:%T:%s') <= DATE_FORMAT(#{bo.searchEndTime}, '%Y-%m-%d %H:%T:%s')   ]]>
+            </if>
+        </where>
+        order by ptp.patrol_task_point_status asc,
+        (case when DATE_FORMAT(ptp.start_date, '%Y-%m-%d')=DATE_FORMAT(now(), '%Y-%m-%d') then 1 else 0 end) desc,
+        ptp.start_date asc,ptp.id
+    </select>
+
+    <select id="countUserTaskPointList" resultType="java.lang.Integer">
+        select IFNULL(COUNT(ptp.id),0)
+        from patrol_task_point ptp
+        left join patrol_task pt on pt.id = ptp.task_id
+        left join patrol_plan pp on pp.id = ptp.plan_id
+        <where>
+            and ptp.del_flag = '0'
+            and pt.del_flag = '0'
+            and pp.del_flag = '0'
+            and pt.task_status = 1
+            <if test="bo.userId != null">
+                and FIND_IN_SET(#{bo.userId},ptp.executor_ids)
+            </if>
+            <if test="bo.patrolTaskPointStatus != null">
+                and ptp.patrol_task_point_status = #{bo.patrolTaskPointStatus}
+            </if>
+            <if test="bo.searchStartTime != null">
+                <![CDATA[ AND DATE_FORMAT(ptp.start_date, '%Y-%m-%d %H:%T:%s') >= DATE_FORMAT(#{bo.searchStartTime}, '%Y-%m-%d %H:%T:%s')   ]]>
+            </if>
+            <if test="bo.searchEndTime != null">
+                <![CDATA[ AND DATE_FORMAT(ptp.end_date, '%Y-%m-%d %H:%T:%s') <= DATE_FORMAT(#{bo.searchEndTime}, '%Y-%m-%d %H:%T:%s')   ]]>
+            </if>
+        </where>
+    </select>
+
+    <select id="selectPageUserTaskPointListGroupPointNo" resultType="com.park.biz.domain.vo.PointVo">
+        select ptp.point_id,ptp.point_type,ptp.point_no,ptp.point_name,ptp.point_location,
+        ptp.point_longitude,ptp.point_latitude,ptp.point_longitude_end,ptp.point_latitude_end
+        from patrol_task_point ptp
+        left join patrol_task pt on pt.id = ptp.task_id
+        <where>
+            and ptp.del_flag = '0'
+            and pt.del_flag = '0'
+            and pt.task_status = 1
+            <if test="bo.userId != null">
+                and FIND_IN_SET(#{bo.userId},ptp.executor_ids)
+            </if>
+            <if test="bo.patrolTaskPointStatus != null">
+                and ptp.patrol_task_point_status = #{bo.patrolTaskPointStatus}
+            </if>
+            <if test="bo.searchStartTime != null">
+                <![CDATA[ AND DATE_FORMAT(ptp.start_date, '%Y-%m-%d %H:%T:%s') >= DATE_FORMAT(#{bo.searchStartTime}, '%Y-%m-%d %H:%T:%s')   ]]>
+            </if>
+            <if test="bo.searchEndTime != null">
+                <![CDATA[ AND DATE_FORMAT(ptp.end_date, '%Y-%m-%d %H:%T:%s') <= DATE_FORMAT(#{bo.searchEndTime}, '%Y-%m-%d %H:%T:%s')   ]]>
+            </if>
+        </where>
+        group by ptp.point_no
+    </select>
+
+    <select id="getLast12MonthsTaskData" resultType="com.park.biz.domain.vo.cockpit.NameValue">
+        SELECT DATE_FORMAT(patrol_time,'%Y-%m') as `name`,count(1) as `value` FROM `patrol_task_point`
+        where DATE_FORMAT(patrol_time,'%Y-%m') >= DATE_FORMAT(DATE_SUB(curdate(),INTERVAL 1 YEAR),'%Y-%m')
+          and patrol_task_point_status=3 and del_flag = 0
+        GROUP BY DATE_FORMAT(patrol_time,'%Y-%m')
+        ORDER BY DATE_FORMAT(patrol_time,'%Y-%m') asc
+    </select>
+
+    <select id="getTaskThisYear" resultType="java.lang.Integer">
+        SELECT count(1)
+        FROM patrol_task_point
+        WHERE YEAR(patrol_time) = YEAR(CURDATE()) and del_flag = 0 and patrol_task_point_status=3;
+    </select>
+
+    <select id="getTaskAll" resultType="java.lang.Integer">
+        SELECT count(1)
+        FROM patrol_task_point
+        WHERE del_flag = 0 and patrol_task_point_status=3;
+    </select>
+</mapper>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.CompanyMapper">
+
+    <resultMap type="com.park.biz.domain.entity.company.Company" id="CompanyResult">
+        <result property="id" column="id"/>
+        <result property="companyName" column="company_name"/>
+        <result property="companyCreditCode" column="company_credit_code"/>
+        <result property="industryType" column="industry_type"/>
+        <result property="emissionType" column="emission_type"/>
+        <result property="companyArea" column="company_area"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="deptName" column="dept_name"/>
+        <result property="manageUserId" column="manage_user_id"/>
+        <result property="manageUserName" column="manage_user_name"/>
+        <result property="legalPerson" column="legal_person"/>
+        <result property="registeredCapital" column="registered_capital"/>
+        <result property="companyPhone" column="company_phone"/>
+        <result property="companyImg" column="company_img"/>
+        <result property="companyLongitude" column="company_longitude"/>
+        <result property="companyLatitude" column="company_latitude"/>
+        <result property="companyPosition" column="company_position"/>
+        <result property="companyAddress" column="company_address"/>
+        <result property="areaId" column="area_id"/>
+        <result property="isWater" column="is_water"/>
+        <result property="isImportantCompany" column="is_important_company"/>
+        <result property="isGasCompany" column="is_gas_company"/>
+        <result property="isZeroDirectCompany" column="is_zero_direct_company"/>
+        <result property="isSolidWasteCompany" column="is_solid_waste_company"/>
+        <result property="businessLicense" column="business_license"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <select id="getPieChatData" resultType="com.park.biz.domain.vo.cockpit.NameValue">
+        SELECT industry_type as `name`, ROUND((count(1)/(SELECT count(1) FROM `company` where del_flag=0 )*100),2) as `value` FROM `company`
+        where del_flag=0
+        GROUP BY industry_type;
+    </select>
+</mapper>

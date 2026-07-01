@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.CompanyDrainRecordMapper">
+
+    <select id="countMonth" resultType="com.park.biz.domain.dto.MonthStatsDto">
+        select record_month month, count(id) as size
+        from company_drain_record
+        <where>
+            and del_flag = 0
+            <if test="year != null and year != ''">
+                and LEFT(record_month,4) = #{year}
+            </if>
+        </where>
+        group by month
+    </select>
+
+</mapper>

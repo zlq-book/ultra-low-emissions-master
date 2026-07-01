@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:activiti="http://activiti.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" typeLanguage="http://www.w3.org/2001/XMLSchema" expressionLanguage="http://www.w3.org/1999/XPath" targetNamespace="http://www.activiti.org/processdef">
+  <process id="flowOne" name="flowOne" isExecutable="true">
+    <extensionElements>
+      <activiti:executionListener event="end" expression="${flowEndListener.notify(execution)}"/>
+    </extensionElements>
+    <startEvent id="sid-d1e3040f-2b56-421c-8d5c-3f15346abfb0" name="异常信息开始"/>
+    <userTask id="FO_PARK_MAGE_AUDIT" name="园区管委会负责人审核" activiti:candidateUsers="${flow.parkUsers}" activiti:formKey="FO_PARK_MAGE_AUDIT">
+      <extensionElements>
+        <!--                <activiti:formProperty id="fpma1" name="审核@#fpma-!n-!n-!n-!n-!true-!n-!通过,true;误报,false-!n-!false-!true" type="radio"/>-->
+        <activiti:formProperty id="fafodp1" name="指派企业或者其它部门@#fafodp-!false-!false-!n-!n-!true-!fafodp2,fafodp4-!n-!true-!false-!true" type="select@#companyOrDept"/>
+        <activiti:formProperty id="fafodp2" name="指派企业@#fafodp-!true-!false-!n-!n-!true-!n-!n-!false-!true-!true" type="select@#getCompany"/>
+        <activiti:formProperty id="fafodp3" name="指派其他部门负责人@#fafodp-!true-!true-!n-!n-!true-!n-!n-!false-!true-!true" type="select@#getDept"/>
+        <activiti:formProperty id="fafodp4" name="整改截止日期@#fpma-!n-!n-!n-!n-!true-!n-!n-!n-!true-!true" datePattern="yyyy-MM-dd" type="date"/>
+      </extensionElements>
+    </userTask>
+    <sequenceFlow id="sid-9fa5a59c-d487-46bd-a897-6c8c0b251f3c" sourceRef="sid-d1e3040f-2b56-421c-8d5c-3f15346abfb0" targetRef="FO_PARK_MAGE_AUDIT" name="推送园区管委会负责人"/>
+    <exclusiveGateway id="sid-8c173d20-339b-401a-86aa-086c534be246" name="审核"/>
+    <endEvent id="sid-1ec8edb4-ddc9-4ce8-9568-5d496e62a747" name="流程结束"/>
+    <sequenceFlow id="sid-450a2fc9-ce8e-420a-87a1-7bae69aa8428" sourceRef="sid-8c173d20-339b-401a-86aa-086c534be246" targetRef="sid-1ec8edb4-ddc9-4ce8-9568-5d496e62a747" name="审核不通过">
+      <conditionExpression xsi:type="tFormalExpression">${flow.isPass!=null}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sid-bd5c3074-e466-44bb-b367-1017321ca9f9" sourceRef="sid-8c173d20-339b-401a-86aa-086c534be246" targetRef="sid-4e8391d4-8ff5-4071-a184-2e8719e2aaf1" name="审核通过">
+      <conditionExpression xsi:type="tFormalExpression">${flow.isPass==null}</conditionExpression>
+    </sequenceFlow>
+    <userTask id="FO_FIRM_ASSIGN_EXECUTOR" name="企业分配执行人" activiti:candidateUsers="${flow.mecitp}" activiti:formKey="FO_FIRM_ASSIGN_EXECUTOR">
+      <extensionElements>
+        <activiti:formProperty id="ffae1" name="分配整改人员@#ffae-!true-!false-!n-!n-!true-!n-!n-!false-!false-!true" type="select@#getCompanyMember"/>
+      </extensionElements>
+    </userTask>
+    <userTask id="FO_MEND_FEEDBACK" name="企业整改情况反馈" activiti:candidateUsers="${flow.companyExecutor}" activiti:formKey="FO_MEND_FEEDBACK">
+      <extensionElements>
+        <activiti:formProperty id="fmf1" name="反馈结果@#fmf-!n-!n-!n-!n-!true-!n-!n-!n-!false-!true" type="textarea"/>
+        <activiti:formProperty id="fmf2" name="图片@#fmf-!n-!n-!true-!true-!true-!n-!n-!n-!false-!false" type="file"/>
+      </extensionElements>
+    </userTask>
+    <!--    <boundaryEvent id="boundarysignal1" name="超时未处理到环保所负责人" attachedToRef="FO_FIRM_ASSIGN_EXECUTOR" cancelActivity="true">-->
+    <!--      <timerEventDefinition>-->
+    <!--        &lt;!&ndash; 整改超时时间 日期&ndash;&gt;-->
+    <!--        <timeDate>${flow.mendOutDate}</timeDate>-->
+    <!--      </timerEventDefinition>-->
+    <!--    </boundaryEvent>-->
+    <sequenceFlow id="sid-9a0fcbad-0ea5-498c-a028-7c916a4dd5be" sourceRef="FO_FIRM_ASSIGN_EXECUTOR" targetRef="FO_MEND_FEEDBACK" name="选择整改人"/>
+    <userTask id="FO_ASSIGN_EXECUTOR" name="环保所负责人分配执行人" activiti:candidateUsers="${flow.hbsPrincipal}" activiti:formKey="FO_ASSIGN_EXECUTOR">
+      <extensionElements>
+        <activiti:formProperty id="fae1" name="分配执法人员@#fae-!true-!false-!n-!n-!true-!n-!n-!false-!false-!true" type="select@#getHbsMember"/>
+      </extensionElements>
+    </userTask>
+    <serviceTask id="FO_MEND_FAIL" activiti:exclusive="true" name="期限内整改未完成" activiti:delegateExpression="${allotHbsPrincipal}"/>
+    <sequenceFlow id="sid-7609da76-bc0f-454e-a660-e54f37f9aa47" sourceRef="FO_MEND_FAIL" targetRef="FO_ASSIGN_EXECUTOR" name="通知环保所负责人"/>
+    <exclusiveGateway id="sid-4e8391d4-8ff5-4071-a184-2e8719e2aaf1" name="选择"/>
+    <sequenceFlow id="sid-6573d2c7-39ba-443c-b7c2-9dbd9b0e5bbb" sourceRef="sid-4e8391d4-8ff5-4071-a184-2e8719e2aaf1" targetRef="FO_FIRM_ASSIGN_EXECUTOR" name="指派企业负责人">
+      <conditionExpression xsi:type="tFormalExpression">${flow.mecitp!=null}</conditionExpression>
+    </sequenceFlow>
+    <subProcess id="sid-5f7db563-1078-4b4b-8a11-0af0cd343916" name="子流程">
+      <multiInstanceLoopCharacteristics isSequential="false" activiti:collection="${flow.deptCollection}" activiti:elementVariable="deptCandidateUsers"/>
+      <startEvent id="sid-c9e489c5-7246-447f-9115-88774bba3974" name="子流程开始"/>
+      <userTask id="FO_C_DEPT_EXECUTOR" name="部门分配执行人" activiti:candidateUsers="${deptCandidateUsers}" activiti:formKey="FO_C_DEPT_EXECUTOR">
+        <extensionElements>
+          <activiti:formProperty id="fcde" name="分配处置人员@#fcde-!true-!false-!n-!n-!true-!n-!n-!false-!false-!true" type="select@#getDeptMember"/>
+        </extensionElements>
+      </userTask>
+      <sequenceFlow id="sid-afaaa8fb-3484-4228-aacd-c79a0b4c8846" sourceRef="sid-c9e489c5-7246-447f-9115-88774bba3974" targetRef="FO_C_DEPT_EXECUTOR"/>
+      <userTask id="FO_SCENE_RESULT_FEEDBACK" name="现场排查结果反馈" activiti:candidateUsers="${deptCheckingPerson}" activiti:formKey="FO_SCENE_RESULT_FEEDBACK">
+        <extensionElements>
+          <activiti:formProperty id="fsrf1" name="反馈结果@#fsrf-!n-!n-!n-!n-!true-!n-!n-!n-!false-!true" type="textarea"/>
+          <activiti:formProperty id="fsrf2" name="图片@#fsrf-!n-!n-!true-!true-!true-!n-!n-!n-!false-!false" type="file"/>
+        </extensionElements>
+      </userTask>
+      <sequenceFlow id="sid-07f334a0-5412-44a1-a187-fe4fb75ee974" sourceRef="FO_C_DEPT_EXECUTOR" targetRef="FO_SCENE_RESULT_FEEDBACK"/>
+      <endEvent id="sid-6f867357-58f5-467e-b0ab-52845a75fe8c" name="流程结束"/>
+      <sequenceFlow id="sid-4ed785f5-4dd6-42fc-9d69-b3710fc5646d" sourceRef="FO_SCENE_RESULT_FEEDBACK" targetRef="sid-6f867357-58f5-467e-b0ab-52845a75fe8c"/>
+    </subProcess>
+    <sequenceFlow id="sid-96bf9cc4-134c-4049-9ff4-c8665115c849" sourceRef="sid-4e8391d4-8ff5-4071-a184-2e8719e2aaf1" targetRef="sid-5f7db563-1078-4b4b-8a11-0af0cd343916" name="指派其它部门负责人">
+      <conditionExpression xsi:type="tFormalExpression">${flow.depts!=null}</conditionExpression>
+    </sequenceFlow>
+    <userTask id="FO_PARK_MAGE_AGAIN_AUDIT" name="园区管委会负责人审核" activiti:candidateUsers="${flow.parkUsers}" activiti:formKey="FO_PARK_MAGE_AGAIN_AUDIT">
+      <extensionElements>
+        <activiti:formProperty id="fpmaa1" name="审核@#fpmaa-!n-!n-!n-!n-!true-!n-!通过,true;不通过,false-!n-!false-!true" type="radio"/>
+        <activiti:formProperty id="fpmaa2" name="审核意见@#fpmaa-!n-!n-!n-!n-!true-!n-!n-!n-!false-!false" type="textarea"/>
+      </extensionElements>
+    </userTask>
+    <sequenceFlow id="sid-31cfbab8-ccb6-48b8-8e8b-16e700dc0a96" sourceRef="FO_MEND_FEEDBACK" targetRef="FO_PARK_MAGE_AGAIN_AUDIT" name="反馈整改情况"/>
+    <exclusiveGateway id="sid-2e0368db-002f-4a1b-96e2-1b03daf17109"/>
+    <endEvent id="sid-4fe1c695-eb62-4c7d-8f42-e77ab0102301" name="流程结束"/>
+    <sequenceFlow id="sid-3067c92d-bbd6-4ec1-9068-1a11d7acd9c5" sourceRef="sid-5f7db563-1078-4b4b-8a11-0af0cd343916" targetRef="sid-4fe1c695-eb62-4c7d-8f42-e77ab0102301"/>
+    <sequenceFlow id="sid-fad1d175-c7ca-41eb-b5f3-9397eadf496a" sourceRef="FO_PARK_MAGE_AGAIN_AUDIT" targetRef="sid-2e0368db-002f-4a1b-96e2-1b03daf17109"/>
+    <endEvent id="sid-3fd7838e-4935-4531-8776-b0acdc87b285" name="流程结束"/>
+    <sequenceFlow id="sid-e78cc056-f0a0-469b-8615-873b63a36fc8" sourceRef="sid-2e0368db-002f-4a1b-96e2-1b03daf17109" targetRef="sid-3fd7838e-4935-4531-8776-b0acdc87b285" name="审核通过">
+      <conditionExpression xsi:type="tFormalExpression">${flow.againPass}</conditionExpression>
+    </sequenceFlow>
+    <exclusiveGateway id="sid-c6eb1f0d-6a65-4fd9-8a99-7e3b8a76b34f"/>
+    <sequenceFlow id="sid-caf03e66-efcf-4b0b-8d52-158a5d33c04e" sourceRef="sid-2e0368db-002f-4a1b-96e2-1b03daf17109" targetRef="FO_ASSIGN_FIRM_OR_HBS_PRINCIPAL" name="审核不通过">
+      <conditionExpression xsi:type="tFormalExpression">${!flow.againPass}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sid-c724125b-6c55-41cc-8581-8b72ee2dc443" sourceRef="sid-c6eb1f0d-6a65-4fd9-8a99-7e3b8a76b34f" targetRef="FO_FIRM_ASSIGN_EXECUTOR" name="指派企业负责人">
+      <conditionExpression xsi:type="tFormalExpression">${flow.isSetMecitp}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sid-9354aefa-7f55-4b96-83fa-84b3fc83ea1d" sourceRef="sid-c6eb1f0d-6a65-4fd9-8a99-7e3b8a76b34f" targetRef="FO_ASSIGN_EXECUTOR" name="指派环保所负责人">
+      <conditionExpression xsi:type="tFormalExpression">${!flow.isSetMecitp}</conditionExpression>
+    </sequenceFlow>
+    <userTask id="FO_EXECUTE_FEEDBACK" name="环保所现场执法反馈" activiti:candidateUsers="${flow.hbsExecutor}" activiti:formKey="FO_EXECUTE_FEEDBACK">
+      <extensionElements>
+        <activiti:formProperty id="fef1" name="反馈结果@#fef-!n-!n-!n-!n-!true-!n-!n-!n-!false-!true" type="textarea"/>
+        <activiti:formProperty id="fef2" name="图片@#fef-!n-!n-!true-!true-!true-!n-!n-!n-!false-!false" type="file"/>
+      </extensionElements>
+    </userTask>
+    <sequenceFlow id="sid-43460ef3-82d5-464b-bf6d-e40c333e4498" sourceRef="FO_ASSIGN_EXECUTOR" targetRef="FO_EXECUTE_FEEDBACK" name="分配执行人"/>
+    <endEvent id="sid-e5076405-e697-43ad-8aeb-c277fe024d0d" name="流程结束"/>
+    <sequenceFlow id="sid-d33343bf-267c-43c9-95cf-75db34c123e1" sourceRef="FO_EXECUTE_FEEDBACK" targetRef="sid-e5076405-e697-43ad-8aeb-c277fe024d0d" name="反馈执法结果"/>
+    <userTask id="FO_ASSIGN_FIRM_OR_HBS_PRINCIPAL" name="指派企业或通知环保所负责人" activiti:candidateUsers="${flow.parkUsers}" activiti:formKey="FO_ASSIGN_FIRM_OR_HBS_PRINCIPAL">
+      <extensionElements>
+        <activiti:formProperty id="fafohp1" name="指派企业或者通知环保所负责人@#fafohp-!false-!false-!n-!n-!true-!fafohp2,fafohp3-!n-!true-!false-!true" type="select@#companyOrHbs"/>
+        <activiti:formProperty id="fafohp2" name="指派企业@#fafohp-!true-!false-!n-!n-!true-!n-!n-!false-!true-!true" type="select@#getCompany"/>
+        <activiti:formProperty id="fafohp3" name="整改截止日期@#fafohp-!n-!n-!n-!n-!true-!n-!n-!n-!true-!true" datePattern="yyyy-MM-dd" type="date"/>
+      </extensionElements>
+    </userTask>
+    <sequenceFlow id="sid-70163899-097c-4fb6-8575-6c3b9b252b50" sourceRef="FO_ASSIGN_FIRM_OR_HBS_PRINCIPAL" targetRef="sid-c6eb1f0d-6a65-4fd9-8a99-7e3b8a76b34f"/>
+    <sequenceFlow id="sid-501e8994-acb2-4851-8dbd-08d5f169e7e0" sourceRef="FO_PARK_MAGE_AUDIT" targetRef="sid-8c173d20-339b-401a-86aa-086c534be246" name="审核"/>
+    <sequenceFlow id="sid-4c15754d-9c62-4238-9af4-82de0789016d" sourceRef="sid-b74ad08a-bfe9-4a0e-ab67-486170a19635" targetRef="FO_MEND_FAIL" name="超时未完成"/>
+    <boundaryEvent id="sid-b74ad08a-bfe9-4a0e-ab67-486170a19635" attachedToRef="FO_FIRM_ASSIGN_EXECUTOR" cancelActivity="true">
+      <timerEventDefinition>
+        <timeDate>${flow.mendOutDate}</timeDate>
+      </timerEventDefinition>
+    </boundaryEvent>
+    <boundaryEvent id="sid-ab99e814-85ac-4491-bb13-21a28d51cc68" attachedToRef="FO_MEND_FEEDBACK">
+      <timerEventDefinition>
+        <timeDate>${flow.mendOutDate}</timeDate>
+      </timerEventDefinition>
+    </boundaryEvent>
+    <sequenceFlow id="sid-13b60018-948c-43f3-825b-23c3e0fac1cf" sourceRef="sid-ab99e814-85ac-4491-bb13-21a28d51cc68" targetRef="FO_MEND_FAIL" name="超时未完成"/>
+  </process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_flowOne">
+    <bpmndi:BPMNPlane bpmnElement="flowOne" id="BPMNPlane_flowOne">
+      <bpmndi:BPMNShape id="shape-20f1b082-ad43-402a-b465-63eef8ec04b6" bpmnElement="sid-d1e3040f-2b56-421c-8d5c-3f15346abfb0">
+        <omgdc:Bounds x="-606.9651" y="-853.2422" width="30.0" height="30.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape-27e28289-353b-4661-90af-bee7f5a6de19" bpmnElement="FO_PARK_MAGE_AUDIT">
+        <omgdc:Bounds x="-641.96515" y="-758.81036" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-f58563f3-cbfa-4551-9f39-9763decdd870" bpmnElement="sid-9fa5a59c-d487-46bd-a897-6c8c0b251f3c">
+        <omgdi:waypoint x="-591.9651" y="-823.2422"/>
+        <omgdi:waypoint x="-591.9651" y="-758.81036"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-ece6a2df-a372-4bb5-bd9c-12ca7211937d" bpmnElement="sid-8c173d20-339b-401a-86aa-086c534be246">
+        <omgdc:Bounds x="-611.9651" y="-575.0095" width="40.0" height="40.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape-70000b8f-45d4-4f6e-a73d-686ce779f3e4" bpmnElement="sid-1ec8edb4-ddc9-4ce8-9568-5d496e62a747">
+        <omgdc:Bounds x="-298.9349" y="-570.0095" width="30.0" height="30.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-e0101096-5816-481f-a8b8-c8c9df5bb885" bpmnElement="sid-450a2fc9-ce8e-420a-87a1-7bae69aa8428">
+        <omgdi:waypoint x="-571.9651" y="-555.0095"/>
+        <omgdi:waypoint x="-298.9349" y="-555.0095"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge-33b741ee-c1e0-40bf-bc59-59918627f8e3" bpmnElement="sid-bd5c3074-e466-44bb-b367-1017321ca9f9">
+        <omgdi:waypoint x="-591.9651" y="-535.0095"/>
+        <omgdi:waypoint x="-591.9651" y="-235.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-418b0b60-8da0-4538-ad9e-527134c12dde" bpmnElement="FO_ASSIGN_EXECUTOR">
+        <omgdc:Bounds x="-887.781" y="-82.199554" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape-ccdcc570-cada-4498-acc8-d9612ff3cb7a" bpmnElement="FO_MEND_FEEDBACK">
+        <omgdc:Bounds x="-882.78094" y="190.84851" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-d03e5b5d-5a65-4e44-9cbf-7e896ef08da4" bpmnElement="sid-9a0fcbad-0ea5-498c-a028-7c916a4dd5be">
+        <omgdi:waypoint x="-827.78094" y="-3.0517578E-5"/>
+        <omgdi:waypoint x="-832.78094" y="190.84851"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-409202b3-d890-40df-828e-619846345c0f" bpmnElement="FO_ASSIGN_EXECUTOR">
+        <omgdc:Bounds x="-887.781" y="534.7766" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape-1617e6ae-0a1a-4e64-ab90-ff73010a2908" bpmnElement="sid-cab3747f-2cf9-4177-a1b9-d6175e02a763">
+        <omgdc:Bounds x="-1004.24536" y="222.71591" width="30.0" height="30.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape-e41c5b2c-af44-469d-901f-bcc0962ccb90" bpmnElement="FO_MEND_FAIL">
+        <omgdc:Bounds x="-641.9651" y="190.84851" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-2b1e387c-397e-4ca8-b863-90732fb96550" bpmnElement="sid-7609da76-bc0f-454e-a660-e54f37f9aa47">
+        <omgdi:waypoint x="-591.965" y="270.8485"/>
+        <omgdi:waypoint x="-787.781" y="554.7766"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-4291f413-6655-428e-bb6d-749d87d87ea3" bpmnElement="sid-4e8391d4-8ff5-4071-a184-2e8719e2aaf1">
+        <omgdc:Bounds x="-611.9651" y="-235.0" width="40.0" height="40.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-12609e87-f8b0-4c73-9d0f-f7fbcebafe3b" bpmnElement="sid-6573d2c7-39ba-443c-b7c2-9dbd9b0e5bbb">
+        <omgdi:waypoint x="-611.9651" y="-215.0"/>
+        <omgdi:waypoint x="-782.7809" y="-60.00003"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-ae8b5294-1352-4a4a-9509-7935abe2bbca" bpmnElement="sid-5f7db563-1078-4b4b-8a11-0af0cd343916">
+        <omgdc:Bounds x="-215.0" y="-455.00003" width="419.99997" height="480.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape-bcab1e9d-dcc2-4ab3-900a-076f45bb6fe4" bpmnElement="sid-c9e489c5-7246-447f-9115-88774bba3974">
+        <omgdc:Bounds x="-30.0" y="-425.00003" width="30.0" height="30.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape-2dfda138-c449-46c4-8792-8fee2ff3d858" bpmnElement="FO_C_DEPT_EXECUTOR">
+        <omgdc:Bounds x="-65.0" y="-335.00003" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-04ac0366-335d-4ffd-8280-2fc09290205b" bpmnElement="sid-afaaa8fb-3484-4228-aacd-c79a0b4c8846">
+        <omgdi:waypoint x="-15.0" y="-395.00003"/>
+        <omgdi:waypoint x="-15.0" y="-335.00003"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-5e3142f2-a980-4903-8706-1173af40528f" bpmnElement="FO_SCENE_RESULT_FEEDBACK">
+        <omgdc:Bounds x="-65.0" y="-190.00003" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-bf74e42e-0704-4336-8746-a48dfbda8d7c" bpmnElement="sid-07f334a0-5412-44a1-a187-fe4fb75ee974">
+        <omgdi:waypoint x="-15.0" y="-255.00003"/>
+        <omgdi:waypoint x="-15.0" y="-190.00003"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-212660f9-916e-494f-9e8a-0a4186dfcd4b" bpmnElement="sid-6f867357-58f5-467e-b0ab-52845a75fe8c">
+        <omgdc:Bounds x="-30.0" y="-35.00003" width="30.0" height="30.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-7ac678ee-a497-4e40-8dc0-25671a7e6891" bpmnElement="sid-4ed785f5-4dd6-42fc-9d69-b3710fc5646d">
+        <omgdi:waypoint x="-15.0" y="-110.00003"/>
+        <omgdi:waypoint x="-15.0" y="-35.00003"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge-af36638b-df7b-4d24-a492-a66804e387a1" bpmnElement="sid-96bf9cc4-134c-4049-9ff4-c8665115c849">
+        <omgdi:waypoint x="-571.9651" y="-215.0"/>
+        <omgdi:waypoint x="-215.0" y="-215.00003"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-db685e53-e46f-4323-be69-3b9b7aae0e42" bpmnElement="FO_PARK_MAGE_AGAIN_AUDIT">
+        <omgdc:Bounds x="-1125.0" y="409.36526" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-14332fa8-60e1-430a-a3db-eb040759b983" bpmnElement="sid-31cfbab8-ccb6-48b8-8e8b-16e700dc0a96">
+        <omgdi:waypoint x="-882.78094" y="230.8485"/>
+        <omgdi:waypoint x="-1025.0" y="434.36526"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-5d4bbed1-76e5-4343-a7c9-baa3b6e86b7b" bpmnElement="sid-2e0368db-002f-4a1b-96e2-1b03daf17109">
+        <omgdc:Bounds x="-1350.0" y="429.3653" width="40.0" height="40.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape-aa304f63-c760-43bc-9ca3-f28fbdd8fffb" bpmnElement="sid-4fe1c695-eb62-4c7d-8f42-e77ab0102301">
+        <omgdc:Bounds x="-20.000015" y="200.0" width="30.0" height="30.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-c3fd0569-ed51-49b9-8c24-61e5d10c3960" bpmnElement="sid-3067c92d-bbd6-4ec1-9068-1a11d7acd9c5">
+        <omgdi:waypoint x="-5.0000153" y="24.99997"/>
+        <omgdi:waypoint x="-5.0000153" y="200.00002"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge-94a326e9-675f-42d0-80c8-524e96c00e35" bpmnElement="sid-fad1d175-c7ca-41eb-b5f3-9397eadf496a">
+        <omgdi:waypoint x="-1125.0" y="449.36526"/>
+        <omgdi:waypoint x="-1310.0" y="449.3653"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-676405c5-353d-4332-8bfe-ff897871e6ee" bpmnElement="sid-3fd7838e-4935-4531-8776-b0acdc87b285">
+        <omgdc:Bounds x="-1500.0" y="434.3653" width="30.0" height="30.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-dad4df88-53aa-4b3c-b121-edc1854b5a27" bpmnElement="sid-e78cc056-f0a0-469b-8615-873b63a36fc8">
+        <omgdi:waypoint x="-1350.0" y="449.3653"/>
+        <omgdi:waypoint x="-1470.0" y="449.3653"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-8ea08c82-3ef0-4f09-ac3d-c9c1ab3bc772" bpmnElement="sid-c6eb1f0d-6a65-4fd9-8a99-7e3b8a76b34f">
+        <omgdc:Bounds x="-1350.0001" y="45.84851" width="40.0" height="40.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-6010f88d-cee2-4d34-8fac-b4f163111f83" bpmnElement="sid-caf03e66-efcf-4b0b-8d52-158a5d33c04e">
+        <omgdi:waypoint x="-1330.0" y="429.3653"/>
+        <omgdi:waypoint x="-1330.0" y="295.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge-b123cafc-c175-46d3-9e64-58483eccd7bc" bpmnElement="sid-c724125b-6c55-41cc-8581-8b72ee2dc443">
+        <omgdi:waypoint x="-1330.0001" y="45.84851"/>
+        <omgdi:waypoint x="-1329.9999" y="-42.199554"/>
+        <omgdi:waypoint x="-882.781" y="-40.00003"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge-46f5c85b-29b0-4a04-be3e-60e24511b536" bpmnElement="sid-9354aefa-7f55-4b96-83fa-84b3fc83ea1d">
+        <omgdi:waypoint x="-1350.0001" y="65.84851"/>
+        <omgdi:waypoint x="-1628.8903" y="65.84851"/>
+        <omgdi:waypoint x="-1628.8904" y="574.77655"/>
+        <omgdi:waypoint x="-887.781" y="574.7766"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-be84794e-9453-4f0e-a4d0-bc65d5be6f52" bpmnElement="FO_EXECUTE_FEEDBACK">
+        <omgdc:Bounds x="-887.781" y="765.0" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-d03b9980-9544-4fe8-8110-e8c8eea48ce1" bpmnElement="sid-43460ef3-82d5-464b-bf6d-e40c333e4498">
+        <omgdi:waypoint x="-837.781" y="614.7766"/>
+        <omgdi:waypoint x="-837.781" y="765.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-c593fa53-a9e6-449b-8f94-30009258774d" bpmnElement="sid-e5076405-e697-43ad-8aeb-c277fe024d0d">
+        <omgdc:Bounds x="-852.781" y="965.0" width="30.0" height="30.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-3e23b766-bdd1-4f21-aab8-e812d2a50f51" bpmnElement="sid-d33343bf-267c-43c9-95cf-75db34c123e1">
+        <omgdi:waypoint x="-837.781" y="845.0"/>
+        <omgdi:waypoint x="-837.781" y="965.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-65feb7b5-8c11-454c-8076-da56c690881b" bpmnElement="FO_ASSIGN_FIRM_OR_HBS_PRINCIPAL">
+        <omgdc:Bounds x="-1380.0" y="215.0" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-1845fb3f-f521-47bb-a7dd-ef3d6bad6676" bpmnElement="sid-70163899-097c-4fb6-8575-6c3b9b252b50">
+        <omgdi:waypoint x="-1330.0" y="215.0"/>
+        <omgdi:waypoint x="-1330.0001" y="85.84851"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-5efe6109-37ee-4686-aa95-4dbd6819c0c4" bpmnElement="FO_FIRM_ASSIGN_EXECUTOR">
+        <omgdc:Bounds x="-882.78094" y="-80.00003" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-2d5f454c-b0f5-4fdf-ab4d-6416e2adb578" bpmnElement="sid-501e8994-acb2-4851-8dbd-08d5f169e7e0">
+        <omgdi:waypoint x="-591.96515" y="-678.81036"/>
+        <omgdi:waypoint x="-591.9651" y="-575.0095"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-16a25628-d140-4446-af4c-3a2e155cb924" bpmnElement="sid-b74ad08a-bfe9-4a0e-ab67-486170a19635">
+        <omgdc:Bounds x="-817.5363" y="-36.92902" width="30.0" height="30.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-c2b51790-7bf1-4955-a2aa-c3a231781b4f" bpmnElement="sid-4c15754d-9c62-4238-9af4-82de0789016d">
+        <omgdi:waypoint x="-787.5364" y="-21.92902"/>
+        <omgdi:waypoint x="-591.9651" y="-20.00003"/>
+        <omgdi:waypoint x="-591.9651" y="190.84851"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-52fa2818-4f98-406d-b97f-20e1eb1b46cf" bpmnElement="sid-ab99e814-85ac-4491-bb13-21a28d51cc68">
+        <omgdc:Bounds x="-825.2364" y="234.88435" width="30.0" height="30.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-05fbf324-8943-4ec3-9de1-0fa7e2362485" bpmnElement="sid-13b60018-948c-43f3-825b-23c3e0fac1cf">
+        <omgdi:waypoint x="-795.2364" y="249.88435"/>
+        <omgdi:waypoint x="-641.9651" y="250.84851"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

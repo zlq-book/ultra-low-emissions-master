@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.DrainDeviceRelationMapper">
+
+    <select id="countSensorByRelationType" parameterType="Integer"
+            resultType="com.park.biz.domain.vo.cockpit.NameValue">
+        select dd.sensor_names name, count(*) as svalue
+        from drain_device_relation ddr
+                 left join drain_device dd on dd.id = ddr.device_id
+        where ddr.del_flag = 0
+          and dd.del_flag = 0
+          and ddr.relation_type = #{type}
+        group by sensor_names
+    </select>
+
+    <select id="countCompanyByMonth" resultType="java.lang.Long">
+        select COUNT(distinct target_id)
+        from drain_device_relation
+        where del_flag = 0
+          and DATE_FORMAT(create_time, '%Y-%m') <![CDATA[ <= ]]> #{month}
+          and relation_type = 1
+          and device_type in (0, 1, 2, 6)
+    </select>
+
+    <select id="getCompanyAlarm" resultType="com.park.biz.domain.vo.drain.DrainDeviceRelationVo">
+        select ddr.*
+        from drain_device_relation ddr
+        inner join (select * from alarm_info where device_id is not null and del_flag = 0 and point_type = 1 and state = 1 GROUP BY device_id) a on ddr.device_id = a.device_id
+        where ddr.del_flag = 0 and ddr.relation_type = 1 and ddr.device_type = #{deviceType}
+        GROUP BY ddr.target_id
+    </select>
+
+</mapper>

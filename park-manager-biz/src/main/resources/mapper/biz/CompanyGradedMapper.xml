@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.CompanyGradedMapper">
+
+    <resultMap type="com.park.biz.domain.entity.company.CompanyGraded" id="CompanyGradedResult">
+        <result property="id" column="id"/>
+        <result property="companyId" column="company_id"/>
+        <result property="companyName" column="company_name"/>
+        <result property="ratingLevel" column="rating_level"/>
+        <result property="totalScore" column="total_score"/>
+        <result property="specialRectificationScore" column="special_rectification_score"/>
+        <result property="specialRectifiedNum" column="special_rectified_num"/>
+        <result property="specialUnrectifiedNum" column="special_unrectified_num"/>
+        <result property="specialTotalNum" column="special_total_num"/>
+        <result property="problemDiscoveryScore" column="problem_discovery_score"/>
+        <result property="problemRectifiedNum" column="problem_rectified_num"/>
+        <result property="problemUnrectifiedNum" column="problem_unrectified_num"/>
+        <result property="problemTotalNum" column="problem_total_num"/>
+        <result property="lastedTime" column="lasted_time"/>
+        <result property="isHistroy" column="is_histroy"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <select id="getCompanyGradedNums" resultType="com.park.biz.domain.vo.company.CompanyGradedLevelNumVo">
+        SELECT a.rating_level,COUNT(*) sum
+        FROM `company_graded` a
+        where a.is_histroy = '0'
+        and a.del_flag = '0'
+        GROUP BY a.rating_level
+    </select>
+
+    <select id="queryByCompanyId" resultType="com.park.biz.domain.entity.company.CompanyGraded">
+        SELECT a.*
+        FROM `company_graded` a
+        where a.company_id = #{id}
+        and a.is_histroy = '0'
+        and a.del_flag = '0'
+    </select>
+</mapper>

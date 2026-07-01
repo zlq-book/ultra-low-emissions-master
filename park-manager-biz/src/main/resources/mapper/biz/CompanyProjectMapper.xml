@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.CompanyProjectMapper">
+
+    <resultMap type="com.park.biz.domain.entity.company.CompanyProject" id="CompanyProjectResult">
+        <result property="id" column="id"/>
+        <result property="companyId" column="company_id"/>
+        <result property="companyName" column="company_name"/>
+        <result property="projectName" column="project_name"/>
+        <result property="projectType" column="project_type"/>
+        <result property="startDate" column="start_date"/>
+        <result property="endDate" column="end_date"/>
+        <result property="productionArea" column="production_area"/>
+        <result property="approveUnit" column="approve_unit"/>
+        <result property="hpReportFile" column="hp_report_file"/>
+        <result property="hpApprovalFile" column="hp_approval_file"/>
+        <result property="hpAcceptanceResult" column="hp_acceptance_result"/>
+        <result property="approvalNo" column="approval_no"/>
+        <result property="approvalDate" column="approval_date"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+
+</mapper>

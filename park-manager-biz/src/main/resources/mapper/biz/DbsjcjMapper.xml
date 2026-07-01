@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.DbsjcjMapper">
+
+    <select id="getData" resultType="com.park.biz.domain.entity.transport.dbsjcj">
+        select *
+        from dbsjcj
+        where LEAST(STR_TO_DATE(毛重时间,'%Y-%m-%d %H:%i:%s'),STR_TO_DATE(皮重时间,'%Y-%m-%d %H:%i:%s')) BETWEEN #{startTime} and #{endTime}
+          and 车牌号 = #{license}
+        limit 1
+    </select>
+</mapper>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:activiti="http://activiti.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" typeLanguage="http://www.w3.org/2001/XMLSchema" expressionLanguage="http://www.w3.org/1999/XPath" targetNamespace="http://www.activiti.org/processdef">
+  <process id="flowFour" name="流程四：测试流程" isExecutable="true">
+    <startEvent id="sid-f81e9292-7359-42eb-9a77-01a3e0a50f2f" name="流程4：测试流程"/>
+    <userTask id="TE_TEST_GWH_MANAGER" name="园区管委会安排处置管理员" activiti:assignee="${flow.gwhManager}"/>
+    <userTask id="TE_TEST_GWH_STAFF" name="园区管委会安排处置员工" activiti:assignee="${flow.gwhStaff}"/>
+    <sequenceFlow id="sid-1c350f9e-9efc-4c22-914f-5bcc5b9d7562" sourceRef="sid-f81e9292-7359-42eb-9a77-01a3e0a50f2f" targetRef="TE_TEST_GWH_STAFF"/>
+    <sequenceFlow id="sid-ca6060ff-6d5d-401d-92da-adcee78914d7" sourceRef="TE_TEST_GWH_STAFF" targetRef="TE_TEST_GWH_MANAGER"/>
+    <userTask id="TE_TEST_WHL1" name="测试人员：王海林1 审核" activiti:assignee="${flow.tester}"/>
+    <userTask id="TE_TEST_WHL2" name="测试人员：王海林2 审核" activiti:assignee="${flow.tester}"/>
+    <exclusiveGateway id="sid-b4d3aa44-b1ed-4bcb-8934-fdf2523e0fd7"/>
+    <sequenceFlow id="sid-358db612-9b9c-4c74-b96a-b4eda2775c40" sourceRef="TE_TEST_GWH_MANAGER" targetRef="sid-b4d3aa44-b1ed-4bcb-8934-fdf2523e0fd7"/>
+    <sequenceFlow id="sid-18ce1ecf-b606-41f6-911d-bd355c43f58b" sourceRef="sid-b4d3aa44-b1ed-4bcb-8934-fdf2523e0fd7" targetRef="TE_TEST_WHL1" name="测试路径通过">
+      <conditionExpression xsi:type="tFormalExpression">${flow.isPass}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="sid-7533b8b6-8c42-4981-89e9-55ffa3e25ebe" sourceRef="sid-b4d3aa44-b1ed-4bcb-8934-fdf2523e0fd7" targetRef="TE_TEST_WHL2" name="测试路径不通过">
+      <conditionExpression xsi:type="tFormalExpression">${!flow.isPass}</conditionExpression>
+    </sequenceFlow>
+    <endEvent id="sid-fd5026ea-e53c-4d00-872f-53bd56c21026" name="测试流程结束"/>
+    <sequenceFlow id="sid-cb5fcd54-eeac-474e-a0df-d1c2819b2f39" sourceRef="TE_TEST_WHL1" targetRef="sid-fd5026ea-e53c-4d00-872f-53bd56c21026"/>
+    <sequenceFlow id="sid-b5c4c885-da51-4f7b-979f-8a84a2db884e" sourceRef="TE_TEST_WHL2" targetRef="sid-fd5026ea-e53c-4d00-872f-53bd56c21026"/>
+  </process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_test">
+    <bpmndi:BPMNPlane bpmnElement="flowFour" id="BPMNPlane_test">
+      <bpmndi:BPMNShape id="shape-80328369-2fbe-49c9-bed3-ac86ec7ec9af" bpmnElement="sid-f81e9292-7359-42eb-9a77-01a3e0a50f2f">
+        <omgdc:Bounds x="-185.00002" y="-460.0" width="30.0" height="30.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape-e055407a-205a-4981-9a34-96c9f7f4c8aa" bpmnElement="TE_TEST_GWH_MANAGER">
+        <omgdc:Bounds x="-220.0" y="-240.0" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape-907eb23e-806b-48a7-b953-5607f54a8fbb" bpmnElement="TE_TEST_GWH_STAFF">
+        <omgdc:Bounds x="-220.0" y="-375.0" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-5696058f-3d71-4c89-8a99-9f7de6334081" bpmnElement="sid-1c350f9e-9efc-4c22-914f-5bcc5b9d7562">
+        <omgdi:waypoint x="-170.00002" y="-430.0"/>
+        <omgdi:waypoint x="-170.0" y="-375.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge-7c8625f7-4b83-4204-9737-1b4a7cf1b219" bpmnElement="sid-ca6060ff-6d5d-401d-92da-adcee78914d7">
+        <omgdi:waypoint x="-170.0" y="-295.0"/>
+        <omgdi:waypoint x="-170.0" y="-240.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-6f4299f0-2fdb-4f85-9244-0a5f9d03b075" bpmnElement="TE_TEST_WHL1">
+        <omgdc:Bounds x="-365.0" y="-75.0" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape-dd273cd1-70c6-4faa-8b5f-ae924cd9a572" bpmnElement="TE_TEST_WHL2">
+        <omgdc:Bounds x="-80.0" y="-75.0" width="100.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape-a7a6bfd0-b3cc-4615-b330-5a8be9942069" bpmnElement="sid-b4d3aa44-b1ed-4bcb-8934-fdf2523e0fd7">
+        <omgdc:Bounds x="-189.99998" y="-110.0" width="40.0" height="40.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-894350cb-a962-42a4-b539-76cabb1048f5" bpmnElement="sid-358db612-9b9c-4c74-b96a-b4eda2775c40">
+        <omgdi:waypoint x="-170.0" y="-160.0"/>
+        <omgdi:waypoint x="-169.99998" y="-110.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge-eb6df656-96b9-4c51-9aa5-28eeeba4f437" bpmnElement="sid-18ce1ecf-b606-41f6-911d-bd355c43f58b">
+        <omgdi:waypoint x="-189.99998" y="-90.0"/>
+        <omgdi:waypoint x="-265.0" y="-55.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge-f42fada5-0206-47dd-8142-d1a750002d58" bpmnElement="sid-7533b8b6-8c42-4981-89e9-55ffa3e25ebe">
+        <omgdi:waypoint x="-149.99998" y="-90.0"/>
+        <omgdi:waypoint x="-80.0" y="-55.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="shape-a043c8df-0933-415a-a428-48180e9e20ff" bpmnElement="sid-fd5026ea-e53c-4d00-872f-53bd56c21026">
+        <omgdc:Bounds x="-185.0" y="70.0" width="30.0" height="30.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge-6b99e77d-27e1-4ed7-95b3-48ec8275f114" bpmnElement="sid-cb5fcd54-eeac-474e-a0df-d1c2819b2f39">
+        <omgdi:waypoint x="-265.0" y="-15.0"/>
+        <omgdi:waypoint x="-177.5" y="70.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge-104f408b-3417-4f3a-996a-77020dcc0085" bpmnElement="sid-b5c4c885-da51-4f7b-979f-8a84a2db884e">
+        <omgdi:waypoint x="-80.0" y="-15.0"/>
+        <omgdi:waypoint x="-162.5" y="70.0"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

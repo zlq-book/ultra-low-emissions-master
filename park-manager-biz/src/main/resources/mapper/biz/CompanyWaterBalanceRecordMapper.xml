@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.CompanyWaterBalanceRecordMapper">
+
+    <select id="countMonth" resultType="com.park.biz.domain.dto.MonthStatsDto">
+        select record_month month, count(distinct company_id) as size
+        from company_water_balance_record
+        <where>
+            and del_flag = 0
+            <if test="year != null and year != ''">
+                and LEFT(record_month,4) = #{year}
+            </if>
+        </where>
+        group by month
+    </select>
+
+    <select id="selectPageCompanyWaterBalanceRecordList" resultType="com.park.biz.domain.vo.company.CompanyWaterBalanceRecordVo">
+        SELECT c.id,c.company_id,c.company_name,c.record_month,c.use_volume,c.drain_volume,c.balance_calculate,c.is_error
+        FROM company_water_balance_record c
+        WHERE c.create_time = (
+            SELECT MAX(create_time)
+            FROM company_water_balance_record
+            WHERE record_month = c.record_month and company_id = #{balance.companyId} and del_flag = 0
+        )
+        and c.company_id = #{balance.companyId}
+        <if test="balance.recordMonth != null and balance.recordMonth != ''">
+            and c.record_month = #{balance.recordMonth}
+        </if>
+        order by c.record_month desc
+    </select>
+
+</mapper>

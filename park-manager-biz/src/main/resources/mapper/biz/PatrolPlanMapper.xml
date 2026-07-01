@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.park.biz.mapper.PatrolPlanMapper">
+
+    <resultMap type="com.park.biz.domain.entity.patrol.PatrolPlan" id="PatrolPlanResult">
+        <result property="id" column="id"/>
+        <result property="planName" column="plan_name"/>
+        <result property="planNo" column="plan_no"/>
+        <result property="patrolType" column="patrol_type"/>
+        <result property="patrolRate" column="patrol_rate"/>
+        <result property="startDate" column="start_date"/>
+        <result property="endDate" column="end_date"/>
+        <result property="companyId" column="company_id"/>
+        <result property="companyName" column="company_name"/>
+        <result property="principalId" column="principal_id"/>
+        <result property="principalName" column="principal_name"/>
+        <result property="executorIds" column="executor_ids"/>
+        <result property="executorNames" column="executor_names"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <select id="selectLastNo" resultType="java.lang.String">
+        select plan_no
+        from patrol_plan
+        where plan_no LIKE CONCAT('XJJH','%')
+        order by plan_no desc
+            limit 1
+    </select>
+
+</mapper>
